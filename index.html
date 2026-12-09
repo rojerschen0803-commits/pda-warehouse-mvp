@@ -170,6 +170,9 @@
   .entry .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--brand-tint);color:var(--brand);}
   .entry .ic svg{width:20px;height:20px;}
   .entry .tt{font-size:11.5px;font-weight:700;line-height:1.2;white-space:nowrap;}
+  .tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .tool-grid .entry{min-height:96px;gap:9px;}
+  .tool-grid .tt{font-size:13px;}
   .home-todo{border:1px solid #E4ECF3;border-radius:15px;background:#fff;padding:0 12px;box-shadow:var(--sh-1);}
   .todo{display:flex;align-items:center;gap:10px;padding:11px 1px;border-top:1px solid var(--line-2);}
   .todo:first-child{border-top:0;}
@@ -279,7 +282,7 @@
   .wh-sheet-fields{min-height:0;overflow-y:auto;scrollbar-width:thin;}
   .wh-sheet-actions{display:flex;gap:9px;margin-top:12px;}
   #mvNo{font-size:13px;}
-  #fcFwdPanel .fwd-field-label,.mv-pallet-label{display:block;font-size:10.5px;color:var(--ink-3);margin:10px 0 5px;}
+  #fcFwdPanel .fwd-field-label{display:block;font-size:10.5px;color:var(--ink-3);margin:10px 0 5px;}
   select.input:disabled,input.input:disabled,textarea.input:disabled{background:var(--control-tint);color:var(--ink-2);opacity:1;-webkit-text-fill-color:var(--ink-2);border-color:var(--control-border);}
   #fcFwdPanel .modal-hd+.fwd-field-label,#fwdNoWrap .fwd-field-label{margin-top:0;}
   .fwd-photos{margin-top:12px;}
@@ -384,6 +387,10 @@
   .pl-item .idx{width:18px;font-size:10.5px;color:var(--ink-3);flex:none;font-variant-numeric:tabular-nums;}
   .pl-item .no{font-size:12.5px;font-weight:700;letter-spacing:.2px;font-variant-numeric:tabular-nums;}
   .pl-item .meta{font-size:10.5px;color:var(--ink-3);margin-top:2px;}
+  .pallet-summary,.pallet-member,.pallet-record-main{flex:1;min-width:0;overflow-wrap:anywhere;}
+  .pallet-summary .meta{font-size:11px;color:var(--ink-3);margin-top:4px;}
+  .pallet-record-link{display:inline-block;max-width:100%;border:0;padding:0;background:none;color:var(--brand);font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer;}
+  .pallet-empty{color:var(--ink-3);font-size:11.5px;padding:6px 0 8px;}
   .list-row-heading{grid-area:1 / 2;min-width:0;}
   .list-meta{grid-area:2 / 2 / 3 / -1;display:flex;align-items:baseline;gap:6px;min-width:0;
     white-space:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;}
@@ -464,6 +471,8 @@
   <symbol id="pda-icon-inbox" viewBox="0 0 24 24"><path d="M12 3.5v10m-3.5-3.5 3.5 3.5 3.5-3.5"/><rect class="ui-icon-fill" x="3.75" y="16" width="16.5" height="4.5" rx="1.6"/><path d="M7.2 18.25h2"/></symbol>
   <symbol id="pda-icon-truck" viewBox="0 0 24 24"><path d="M3 16V8a1.5 1.5 0 0 1 1.5-1.5H13V16m0-6h3.9l3.6 3.6V16h-2.1M3 16h2m4 0h5.4"/><circle class="ui-icon-fill" cx="7" cy="16.5" r="2"/><circle class="ui-icon-fill" cx="16.4" cy="16.5" r="2"/></symbol>
   <symbol id="pda-icon-parcel" viewBox="0 0 24 24"><path class="ui-icon-fill" d="M12 3.4 20 7.8v8.4l-8 4.4-8-4.4V7.8z"/><path d="M4.3 8 12 12.2 19.7 8M12 12.2v8.1M8.2 5.5l7.7 4.2"/></symbol>
+  <symbol id="pda-icon-pallet" viewBox="0 0 24 24"><rect class="ui-icon-fill" x="5" y="4" width="14" height="10" rx="1.7"/><path d="M10 4v3h4V4M3 17h18M5 17v3m7-3v3m7-3v3"/></symbol>
+  <symbol id="pda-icon-tools" viewBox="0 0 24 24"><rect class="ui-icon-fill" x="3.5" y="8" width="17" height="12" rx="2"/><path d="M8.5 8V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V8M3.5 13h17m-8.5 0v2"/></symbol>
   <symbol id="pda-icon-scan" viewBox="0 0 24 24"><path d="M8.5 4.5H7A2.5 2.5 0 0 0 4.5 7v1.5m11-4H17A2.5 2.5 0 0 1 19.5 7v1.5m0 7V17a2.5 2.5 0 0 1-2.5 2.5h-1.5m-7 0H7A2.5 2.5 0 0 1 4.5 17v-1.5M8.25 9v6m3-6v6m3-6v6m2.5-6v6"/></symbol>
   <symbol id="pda-icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.75"/><path d="M14.65 14.65 19.5 19.5"/></symbol>
   <symbol id="pda-icon-profile" viewBox="0 0 24 24"><circle cx="12" cy="8.1" r="3.2"/><path d="M5.5 20v-1.1a4.4 4.4 0 0 1 4.4-4.4h4.2a4.4 4.4 0 0 1 4.4 4.4V20"/></symbol>
@@ -596,6 +605,20 @@
       <div id="inBody"></div>
     </div>
 
+    <!-- 工具 -->
+    <div class="screen" id="scr-tools">
+      <div class="tool-grid">
+        <button type="button" class="entry" onclick="go('pack')">
+          <span class="ic" aria-hidden="true"><svg class="ui-icon" focusable="false"><use href="#pda-icon-parcel"/></svg></span>
+          <span class="tt">装箱工具</span>
+        </button>
+        <button type="button" class="entry" onclick="go('pallet')">
+          <span class="ic" aria-hidden="true"><svg class="ui-icon" focusable="false"><use href="#pda-icon-pallet"/></svg></span>
+          <span class="tt">装托工具</span>
+        </button>
+      </div>
+    </div>
+
     <!-- 装箱入库 -->
     <div class="screen" id="scr-pack">
       <div class="scanbar">
@@ -605,6 +628,17 @@
         <button class="btn btn-primary btn-sm" onclick="scanPack()">识别</button>
       </div>
       <div id="pkBody"></div>
+    </div>
+
+    <!-- 装托管理 -->
+    <div class="screen" id="scr-pallet">
+      <div class="scanbar">
+        <svg class="ui-icon ico" aria-hidden="true" focusable="false"><use href="#pda-icon-pallet"/></svg>
+        <input class="input code" id="plScan" placeholder="扫描或输入托ID" aria-label="扫描或输入托ID"
+          onkeydown="if(event.key==='Enter' && !event.isComposing)scanPallet()" autocomplete="off">
+        <button class="btn btn-primary btn-sm" onclick="scanPallet()">识别</button>
+      </div>
+      <div id="plBody"></div>
     </div>
 
     <!-- 出库转运 -->
@@ -721,9 +755,9 @@
       <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-truck"/></svg>
       <span>转运</span>
     </button>
-    <button type="button" class="tab" data-tab="pack" onclick="go('pack')">
-      <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-parcel"/></svg>
-      <span>装箱</span>
+    <button type="button" class="tab" data-tab="tools" onclick="go('tools')">
+      <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-tools"/></svg>
+      <span>工具</span>
     </button>
   </nav>
 </div>
@@ -786,10 +820,6 @@
     <div class="fwd-field-label">中转仓</div>
     <select class="input" id="fwdTransitWh" style="height:38px;font-size:13px;padding:0 9px;"></select>
   </div>
-  <div id="fwdPalletWrap" hidden>
-    <label class="fwd-field-label" for="fwdPalletId">托盘ID</label>
-    <input class="input code" id="fwdPalletId" placeholder="选填，多个包裹共用此托盘ID" style="height:38px;font-size:13px;padding:0 10px;">
-  </div>
   <div class="fwd-field-label">备注</div>
   <input class="input" id="fwdRemark" placeholder="选填，如 客户要求周五前发运" style="height:38px;font-size:13px;padding:0 10px;">
   <div class="fwd-photos" id="fwdPhotos">
@@ -849,10 +879,6 @@
       <div style="font-size:10.5px;color:var(--ink-3);margin-bottom:5px;">预计到达</div>
       <input type="datetime-local" class="input" id="mvEta" style="height:38px;font-size:13px;padding:0 10px;width:100%;">
     </div>
-    <div>
-      <label class="mv-pallet-label" for="mvPalletId">托盘ID</label>
-      <input class="input code" id="mvPalletId" placeholder="选填，多个包裹共用此托盘ID" style="height:38px;font-size:13px;padding:0 10px;">
-    </div>
     <div style="margin-top:9px;">
       <label for="mvReason" style="display:block;font-size:10.5px;color:var(--ink-3);margin-bottom:5px;">移仓原因</label>
       <input class="input" id="mvReason" placeholder="选填，如 库容调整、线路调拨" style="height:38px;font-size:13px;">
@@ -898,7 +924,7 @@ var TONE = {
   '待入库': 'muted', '未入库': 'warn', '已入库': 'ok', '在库': 'ok',
   '未预报': 'warn', '已预报': 'ok', '待转运': 'info', '移仓中': 'warn', '转运中': 'info',
   '待签收': 'warn', '已签收': 'ok', '待发货': 'info', '发货中': 'info',
-  '已完成': 'ok', '异常件': 'danger', '未连接': 'muted', '已连接': 'ok', '正常': 'ok'
+  '已完成': 'ok', '已装托': 'ok', '空托': 'muted', '异常件': 'danger', '未连接': 'muted', '已连接': 'ok', '正常': 'ok'
 };
 function statusTag(status) {
   var tone = Object.prototype.hasOwnProperty.call(TONE, status) ? TONE[status] : '';
@@ -919,11 +945,6 @@ function packageListMetadata(type, palletId, context) {
 function packageListContext(value) {
   return value ? '<span class="list-meta-extra">' + escapeRecordText(value) + '</span>' : '';
 }
-
-var SEED_PALLET_IDS = {
-  '332855122': 'TP-250001', '332856501': 'TP-250002', '332848227': 'TP-250003',
-  '332946201': 'TP-250004', '332955101': 'TP-250005'
-};
 
 var PKGS = (function () {
   var goods = ['儿童积木套装', '轻量跑鞋', '羊毛针织衫', '家居用品', '蓝牙耳机', '运动水壶', '护颈枕', '速干T恤'];
@@ -949,7 +970,7 @@ var PKGS = (function () {
       out.push({
         no: no, tn: 'SF2611046' + (1020000 + seq * 137),
         cid: cids[seq % cids.length], goods: goods[seq % goods.length],
-        type: isTicket ? '整票' : '散包', palletId: SEED_PALLET_IDS[no] || '',
+        type: isTicket ? '整票' : '散包',
         pkgs: isTicket ? 1 : (1 + seq % 3),
         boxes: isTicket ? (1 + seq % 2) : 0,
         st: sd.st,
@@ -978,7 +999,6 @@ var PKGS = (function () {
     out.push({
       no: r[2], tn: 'SF2611046' + (1090000 + i), cid: cids[i % cids.length], goods: goods[i % goods.length],
       type: (i % 3 === 1) ? '整票' : '散包', pkgs: (i % 3 === 1) ? 1 : (1 + i % 3), boxes: (i % 3 === 1) ? (1 + i % 2) : 0,
-      palletId: SEED_PALLET_IDS[r[2]] || '',
       st: '移仓中', wh: '', forecastWh: r[0], loc: '', tm: (i % 2 === 0 ? D0 : D1) + ' ' + ('0' + (9 + i % 9)).slice(-2) + ':2' + (i % 6) + ':00',
       moveNo: 'MY' + (i % 2 === 0 ? D0 : D1).replace(/-/g, '') + ('0' + (20 + i)).slice(-2), fromWh: r[0], toWh: r[1],
       endWh: r[1], transitWh: '',
@@ -1002,6 +1022,14 @@ var BOXES = [
   { no: 'XA20261118006', wh: '银羽仓', st: '未入库', pkgs: ['SF26110461030081', 'SF26110461030082'], loc: '', inTime: '', operator: '', tm: _D0 + ' 11:05:00' }
 ];
 
+var PALLETS = [
+  { id: 'TP-250001', wh: '青源仓', pkgs: ['332855122'], tm: _D0 + ' 15:16:00' },
+  { id: 'TP-250002', wh: '青源仓', pkgs: ['332856501'], tm: _D1 + ' 14:20:00' },
+  { id: 'TP-250003', wh: '青源仓', pkgs: ['332848227'], tm: _D1 + ' 10:24:00' },
+  { id: 'TP-250004', wh: '青源仓', pkgs: ['332946201'], tm: _D0 + ' 09:20:00' },
+  { id: 'TP-250005', wh: '西安仓', pkgs: ['332955101'], tm: _D1 + ' 12:23:00' }
+];
+
 var FC = (function () {
   var seeds = [
     ['332848227', '散包', 2, '2532969', '未预报'],
@@ -1013,7 +1041,7 @@ var FC = (function () {
   ];
   return seeds.map(function (r, i) {
     return {
-      no: r[0], tn: 'SF2611046' + (1021000 + i * 37), type: r[1], qty: r[2], cid: r[3], palletId: SEED_PALLET_IDS[r[0]] || '',
+      no: r[0], tn: 'SF2611046' + (1021000 + i * 37), type: r[1], qty: r[2], cid: r[3],
       st: r[4], operator: r[4] === '已预报' ? '张伟' : '',
       startWh: '青源仓',
       forecastWh: r[4] === '已预报' ? '西安仓' : '',
@@ -1028,11 +1056,11 @@ var FC = (function () {
 var SEED_SIGNED = [
   { no: '332860638', loc: 'A-02-03', tm: _D0 + ' 09:12:00', mv: 'MY20261119012', type: '散包' },
   { no: 'XY202600151', loc: 'A-01-01', tm: _D0 + ' 08:40:00', mv: 'MY20261119008', type: '整票' },
-  { no: '332855122', loc: 'B-01-02', tm: _D1 + ' 16:20:00', mv: 'MY20261118006', type: '散包', palletId: SEED_PALLET_IDS['332855122'] }
+  { no: '332855122', loc: 'B-01-02', tm: _D1 + ' 16:20:00', mv: 'MY20261118006', type: '散包', palletId: palletIdForPackage('332855122') }
 ];
 
 var S = { user: null, page: 'login', mode: 'move', inPkg: null, outPkgs: [], outTo: '', srPkg: null, pkBox: null, signedLog: SEED_SIGNED.slice(), inLog: [], lastIn: null, dtPkg: null, warehouseRecord: null, prevPage: 'in', pickedIn: {}, allSignLog: null,
-  inView: 'list', packView: 'list', outView: 'list', inTab: 'today', packTab: 'today', outTab: 'today', fcTab: 'today', fcSt: 'all', fcSel: {}, fwdType: '散包', fcPhotoDraft: null, outSel: {}, outTransit: null, signTab: 'wait', signRange: 'today', srPkg: null, stats: { in: 0, out: 0, sign: 0 } };
+  inView: 'list', packView: 'list', outView: 'list', inTab: 'today', packTab: 'today', palletTab: 'today', activePallet: null, outTab: 'today', fcTab: 'today', fcSt: 'all', fcSel: {}, fwdType: '散包', fcPhotoDraft: null, outSel: {}, outTransit: null, signTab: 'wait', signRange: 'today', srPkg: null, stats: { in: 0, out: 0, sign: 0 } };
 var NF = { in: '', pack: '', out: '', search: '' };   // 未找到的单号（各页独立）
 
 function $(id) { return document.getElementById(id); }
@@ -1101,18 +1129,20 @@ function doLogout() {
 }
 function showScreen(name) {
   var detailScreen = name === 'detail' || name === 'warehouse-record' || name === 'config';
-  ['login', 'home', 'fc', 'in', 'pack', 'out', 'search', 'detail', 'warehouse-record', 'config', 'me'].forEach(function (k) {
+  var toolScreen = name === 'pack' || name === 'pallet';
+  ['login', 'home', 'fc', 'in', 'tools', 'pack', 'pallet', 'out', 'search', 'detail', 'warehouse-record', 'config', 'me'].forEach(function (k) {
     var el = $('scr-' + k);
     if (el) el.classList.toggle('active', k === name);
   });
   if (!detailScreen) {
+    var activeTab = toolScreen ? 'tools' : name;
     $('tabbar').querySelectorAll('[data-tab]').forEach(function (t) {
-      if (t.dataset.tab === name) t.setAttribute('aria-current', 'page');
+      if (t.dataset.tab === activeTab) t.setAttribute('aria-current', 'page');
       else t.removeAttribute('aria-current');
     });
   }
   var backBtn = $('tbBack');
-  if (backBtn) backBtn.style.display = detailScreen ? 'flex' : 'none';
+  if (backBtn) backBtn.style.display = detailScreen || toolScreen ? 'flex' : 'none';
   $('screens').scrollTop = 0;
   clearTimeout(toastTimer);
   $('toast').className = 'toast';
@@ -1121,7 +1151,9 @@ function showScreen(name) {
     home: ['工作台', '本仓作业概览'],
     fc: ['预报发运', '扫码加入未预报'],
     in: ['快速入库', '扫码即入库 · 自动落位'],
+    tools: ['工具', '仓内作业'],
     pack: ['装箱入库', '扫箱号 → 整箱落位'],
+    pallet: ['装托管理', '扫托ID → 绑定包裹'],
     out: ['出库转运', S.mode === 'move' ? '发起移仓 · 扫包裹选目的仓' : '到货签收 · 扫包裹入库'],
     search: ['扫码查件', '位置 / 状态 / 轨迹'],
     detail: ['包裹明细', '在库信息与流转轨迹'],
@@ -1133,7 +1165,7 @@ function showScreen(name) {
     $('tbSub').textContent = (S.user ? S.user.wh + ' · ' : '') + meta[1];
   }
   setTimeout(function () {
-    var f = { fc: 'fcScan', in: 'inScan', pack: 'pkScan', out: 'outScan', search: 'srScan' }[name];
+    var f = { fc: 'fcScan', in: 'inScan', pack: 'pkScan', pallet: 'plScan', out: 'outScan', search: 'srScan' }[name];
     var el = f ? $(f) : null;
     if (el) el.focus();
   }, 70);
@@ -1148,6 +1180,7 @@ function go(name) {
   if (name === 'fc') { S.fcTab = S.fcTab || 'today'; renderFc(); }
   if (name === 'in') { S.inPkg = null; S.newInForm = null; NF.in = ''; S.inView = 'list'; S.pickedIn = {}; renderIn(); }
   if (name === 'pack') { backPackList(); }
+  if (name === 'pallet') { backPalletList(); }
   if (name === 'out') { S.outPkgs = []; S.outTo = ''; S.pickedIn = {}; S.outSel = {}; S.outTransit = null; S.outView = 'list'; NF.out = ''; closeWhSheet(); renderOut(); }
   if (name === 'search') { S.srPkg = null; NF.search = ''; renderSearch(); }
 }
@@ -1162,6 +1195,7 @@ var IC = {
   file: '<svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-report"/></svg>',
   warn: '<svg class="ui-icon" aria-hidden="true" focusable="false" style="color:var(--warn)"><use href="#pda-icon-warning"/></svg>',
   box: '<svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-parcel"/></svg>',
+  pallet: '<svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-pallet"/></svg>',
   list: '<svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-list"/></svg>'
 };
 
@@ -1237,11 +1271,9 @@ function notFoundCard(kind, no, title, desc, actions) {
     + '</div>';
 }
 function createPkg(opt) {
-  var forecast = findFc(opt.no);
   var p = {
     no: opt.no, tn: opt.tn || '', cid: opt.cid || '—', goods: opt.goods || '未登记物品',
     type: opt.type || '散包', pkgs: opt.pkgs || 1, boxes: opt.boxes || 0,
-    palletId: opt.palletId || (forecast && forecast.st === '已预报' && forecast.palletId) || '',
     st: opt.st || '待入库', wh: opt.wh || '', forecastWh: opt.forecastWh || '',
     endWh: opt.endWh || opt.forecastWh || '', transitWh: opt.transitWh || '',
     loc: opt.loc || '', tm: nowStr(), moveNo: '', fromWh: '', toWh: '',
@@ -1321,7 +1353,7 @@ function renderFc() {
         ? ('<input type="checkbox" class="chk" data-fc="' + r.no + '" ' + (picked[r.no] ? 'checked' : '') + ' onchange="toggleFcPick(\'' + r.no + '\')">')
         : ('<span class="idx">' + (k + 1) + '</span>'))
       + packageListHeading(r.no, 'openFcDetail')
-      + packageListMetadata(r.type, r.palletId, context)
+      + packageListMetadata(r.type, palletIdForPackage(r.no), context)
       + '<div class="rt"><div class="t">' + (r.tm || '').slice(5, 16) + '</div>'
       + statusTag(r.st) + '</div>'
       + '</div>';
@@ -1557,8 +1589,6 @@ function openFcFwd(single) {
     if (showNo) $('fwdPkgNo').value = first.no || '';
   }
   $('fwdTn').value = first.tn || '';
-  $('fwdPalletWrap').hidden = !!single;
-  $('fwdPalletId').value = '';
   $('fwdRemark').value = first.remark || '';
   S.fwdType = first.type || '散包';
   document.querySelectorAll('#fwdTypeSeg button').forEach(function (bt) {
@@ -1640,7 +1670,6 @@ function confirmFcFwd() {
   var tn = ($('fwdTn').value || '').trim();
   var wh = ($('fwdWh').value || '');
   var remark = ($('fwdRemark').value || '').trim();
-  var palletId = draft.batch ? $('fwdPalletId').value.trim() : '';
   var editing = (S.fcModalMode === 'edit');
   var transit = (S.fwdTransit === '是') ? ($('fwdTransitWh').value || '') : '';
   if (!wh) { toast('请选择预报终点仓', 'err'); return; }
@@ -1666,6 +1695,8 @@ function confirmFcFwd() {
     if (!editing && r.st === '已预报') return;
     if (editing && newNo && newNo !== r.no) {
       var oldNo = r.no;
+      var knownNewNo = PKGS.some(function (pkg) { return pkg.no === newNo; }) || palletForPackage(newNo);
+      r.palletPackageNo = knownNewNo ? newNo : palletPackageNo(oldNo);
       r.no = newNo;
       if (S.fcDetail && S.fcDetail === r) S.fcDetail = r;
       r.noOld = oldNo;
@@ -1677,11 +1708,6 @@ function confirmFcFwd() {
     r.endWh = wh;
     r.transitWh = transit;
     r.remark = remark;
-    if (palletId) {
-      r.palletId = palletId;
-      var p = findPkg(r.no);
-      if (p) p.palletId = palletId;
-    }
     if (draft.batch) {
       var existing = r.photos || [];
       var added = draft.photos.filter(function (photo) {
@@ -1731,7 +1757,6 @@ function scanFc() {
   }
   FC.unshift({
     no: no, tn: (p && p.tn) || '', type: type, qty: qty, cid: cid,
-    palletId: (p && p.palletId) || '',
     st: '未预报', tm: nowStr(), fwdTm: '', operator: ''
   });
   S.fcTab = 'today'; S.fcSt = '未预报';
@@ -1797,7 +1822,7 @@ function renderIn() {
     return '<div class="pl-item pallet-list-row">'
       + '<input type="checkbox" class="chk" data-no="' + pk.no + '" ' + (picked[pk.no] ? 'checked' : '') + ' onchange="togglePickIn(\'' + pk.no + '\')">'
       + packageListHeading(pk.no, 'openPkgDetail')
-      + packageListMetadata(pk.type, pk.palletId, placement)
+      + packageListMetadata(pk.type, palletIdForPackage(pk.no), placement)
       + '<div class="rt"><div class="t">' + (pk.tm || '').slice(5, 16) + '</div>' + statusTag('在库') + '</div>'
       + '</div>';
   }).join('');
@@ -1965,6 +1990,16 @@ function openPkgDetail(no) {
 }
 function goBack() {
   if (S.page === 'warehouse-record') { closeWarehouseRecord(); return; }
+  if (S.page === 'pack') {
+    if (S.packView === 'op') backPackList();
+    else go('tools');
+    return;
+  }
+  if (S.page === 'pallet') {
+    if (S.activePallet) backPalletList();
+    else go('tools');
+    return;
+  }
   var back = S.prevPage || 'in';
   showScreen(back);
   if (back === 'home') renderHome();
@@ -2231,7 +2266,7 @@ function detailSign() {
   p.trace.unshift([p.tm, u.wh, '目的仓签收入库', '移仓单 ' + mv + ' 完成，货位 ' + loc + '，操作人 ' + u.name]);
   p.fromWh = ''; p.toWh = ''; p.moveNo = '';
   S.stats.sign++;
-  S.signedLog.unshift({ no: p.no, loc: loc, tm: nowStr(), mv: mv, type: p.type, palletId: p.palletId });
+  S.signedLog.unshift({ no: p.no, loc: loc, tm: nowStr(), mv: mv, type: p.type, palletId: palletIdForPackage(p.no) });
   buzz(40);
   toast('已签收 · ' + p.no + ' → ' + loc, 'ok');
   renderDetail(); renderHome(); renderOut();
@@ -2530,6 +2565,142 @@ function confirmPack() {
   renderHome();
 }
 
+/* ==================== 装托管理 ==================== */
+function findPallet(id) {
+  return PALLETS.find(function (pallet) { return pallet.id === id; });
+}
+function palletPackageNo(no) {
+  var forecast = findFc(no);
+  return (forecast && forecast.palletPackageNo) || no;
+}
+function palletForPackage(no) {
+  var key = palletPackageNo(no);
+  return PALLETS.find(function (pallet) { return pallet.pkgs.includes(key); });
+}
+function palletIdForPackage(no) {
+  var pallet = palletForPackage(no);
+  return pallet ? pallet.id : '';
+}
+function renderPallet() {
+  var scan = $('plScan');
+  var body = $('plBody');
+  var current = S.activePallet;
+  scan.placeholder = current ? '扫描或输入包裹单号' : '扫描或输入托ID';
+  scan.setAttribute('aria-label', scan.placeholder);
+
+  if (current) {
+    var count = current.pkgs.length;
+    var members = current.pkgs.map(function (no, index) {
+      return '<div class="pl-item"><span class="idx">' + (index + 1) + '</span>'
+        + '<span class="no pallet-member">' + escapeRecordText(no) + '</span>'
+        + '<button type="button" class="btn btn-ghost btn-sm" onclick="removePalletPackage(' + index + ')"'
+        + ' aria-label="移除包裹 ' + escapeRecordText(no) + '">移除</button></div>';
+    }).join('');
+    body.innerHTML = backBar('返回列表', 'backPalletList')
+      + '<div class="card"><div class="pallet-summary"><div class="pkg-no">' + escapeRecordText(current.id) + '</div>'
+      + '<div class="meta">' + current.wh + ' · ' + count + ' 件</div></div></div>'
+      + '<div class="card"><div class="card-hd"><span class="lead-ic">' + IC.pallet + '</span>'
+      + '<span class="ttl">托内包裹</span><span class="sub">共 ' + count + ' 件</span></div>'
+      + (members || '<div class="pallet-empty">托内暂无包裹，请在顶部扫描或输入包裹单号</div>') + '</div>'
+      + '<button type="button" class="btn btn-primary btn-lg btn-block" onclick="finishPallet()"'
+      + (count ? '' : ' disabled') + '>完成装托</button>';
+    return;
+  }
+
+  var all = S.palletTab === 'all';
+  var list = PALLETS.filter(function (pallet) {
+    return pallet.wh === S.user.wh && (all || isToday(pallet.tm));
+  }).sort(function (a, b) { return b.tm.localeCompare(a.tm); });
+  var total = list.reduce(function (sum, pallet) { return sum + pallet.pkgs.length; }, 0);
+  var rows = list.map(function (pallet, index) {
+    return '<div class="pl-item"><span class="idx">' + (index + 1) + '</span>'
+      + '<div class="pallet-record-main"><div class="no">'
+      + '<button type="button" class="pallet-record-link" onclick="openPalletById(' + escapeRecordText(JSON.stringify(pallet.id)) + ')">'
+      + escapeRecordText(pallet.id) + '</button></div><div class="meta">' + pallet.pkgs.length + ' 件</div></div>'
+      + '<div class="rt"><div class="t">' + pallet.tm.slice(all ? 5 : 11, 16) + '</div>'
+      + statusTag(pallet.pkgs.length ? '已装托' : '空托') + '</div></div>';
+  }).join('');
+  body.innerHTML = segTabs('plTabs', S.palletTab, '今日装托', '全部装托', 'palletTabSwitch')
+    + '<div class="card"><div class="card-hd"><span class="lead-ic">' + IC.list + '</span>'
+    + '<span class="ttl">' + (all ? '全部装托' : '今日装托') + '</span>'
+    + '<span class="sub">' + list.length + ' 托 · ' + total + ' 件</span></div>'
+    + (rows || '<div class="pallet-empty">' + (all ? '本仓还没有装托记录' : '今日还没有装托记录') + '</div>') + '</div>';
+}
+function palletTabSwitch(tab) {
+  S.palletTab = tab;
+  renderPallet();
+}
+function backPalletList() {
+  S.activePallet = null;
+  var scan = $('plScan');
+  scan.value = '';
+  renderPallet();
+  $('screens').scrollTop = 0;
+  scan.focus();
+}
+function openPalletById(id) {
+  var pallet = findPallet(id);
+  if (pallet && pallet.wh !== S.user.wh) {
+    toast('该托盘登记在' + pallet.wh, 'err');
+    return;
+  }
+  S.activePallet = pallet || { id: id, wh: S.user.wh, pkgs: [], tm: '' };
+  var scan = $('plScan');
+  scan.value = '';
+  renderPallet();
+  $('screens').scrollTop = 0;
+  scan.focus();
+  buzz(25);
+}
+function scanPallet() {
+  var scan = $('plScan');
+  var no = scan.value.trim();
+  var current = S.activePallet;
+  if (!no) {
+    toast(current ? '请扫描或输入包裹单号' : '请扫描或输入托ID', 'err');
+    scan.focus();
+    return;
+  }
+  if (!current) { openPalletById(no); return; }
+
+  var owner = palletForPackage(no);
+  var error = '';
+  if (no === current.id || findPallet(no) || findBox(no)) error = '当前正在装托，请扫描包裹单号';
+  else if (owner === current) error = '该包裹已在当前托盘';
+  else if (owner) error = '该包裹已绑定 ' + owner.id + '，请先从原托盘移除';
+  if (error) {
+    toast(error, 'err');
+    buzz(100);
+    scan.focus();
+    scan.select();
+    return;
+  }
+
+  if (!current.tm) PALLETS.unshift(current);
+  current.pkgs.push(palletPackageNo(no));
+  current.tm = nowStr();
+  scan.value = '';
+  renderPallet();
+  scan.focus();
+  buzz(25);
+  toast('已绑定包裹 · 共 ' + current.pkgs.length + ' 件', 'ok');
+}
+function removePalletPackage(index) {
+  var current = S.activePallet;
+  if (!current || index < 0 || index >= current.pkgs.length) return;
+  current.pkgs.splice(index, 1);
+  current.tm = nowStr();
+  renderPallet();
+  $('plScan').focus();
+  toast('已解除包裹绑定', 'ok');
+}
+function finishPallet() {
+  var current = S.activePallet;
+  if (!current || !current.pkgs.length) return;
+  backPalletList();
+  toast('装托完成 · ' + current.id + ' · ' + current.pkgs.length + ' 件', 'ok');
+}
+
 /* ==================== 出库转运 ==================== */
 function outMode(m) {
   S.mode = m; S.outPkgs = []; S.outTo = ''; S.pickedIn = {}; S.outSel = {}; S.outTransit = null; S.outView = 'list';
@@ -2600,7 +2771,7 @@ function renderOut() {
         return '<div class="pl-item pallet-list-row">'
           + '<input type="checkbox" class="chk" data-no="' + pk.no + '" ' + (picked[pk.no] ? 'checked' : '') + ' onchange="togglePick(\'' + pk.no + '\')">'
           + packageListHeading(pk.no, 'openPkgDetail')
-          + packageListMetadata(pk.type, pk.palletId, packageListContext((pk.fromWh || '') + ' → 本仓') + packageListContext(pk.moveNo))
+          + packageListMetadata(pk.type, palletIdForPackage(pk.no), packageListContext((pk.fromWh || '') + ' → 本仓') + packageListContext(pk.moveNo))
           + '<div class="rt"><div class="t">' + (pk.tm || '').slice(5, 16) + '</div>'
           + statusTag('待签收') + '</div>'
           + '</div>';
@@ -2653,7 +2824,7 @@ function renderOut() {
       return '<div class="picked pallet-list-row pallet-queue-row">'
         + '<span class="idx">' + (i + 1) + '</span>'
         + packageListHeading(p.no, 'openPkgDetail')
-        + packageListMetadata(p.type, p.palletId, packageListContext((p.wh || '') + ' · ' + (p.loc || '—')))
+        + packageListMetadata(p.type, palletIdForPackage(p.no), packageListContext((p.wh || '') + ' · ' + (p.loc || '—')))
         + statusTag('待转运')
         + '<button class="rm" onclick="removeOutPkg(' + i + ')">移除</button>'
         + '</div>';
@@ -2685,7 +2856,7 @@ function renderOut() {
     return '<div class="pl-item pallet-list-row">'
       + '<input type="checkbox" class="chk" data-out="' + pk.no + '" ' + (pickedOut[pk.no] ? 'checked' : '') + ' onchange="toggleOutPick(\'' + pk.no + '\')">'
       + packageListHeading(pk.no, 'openPkgDetail')
-      + packageListMetadata(pk.type, pk.palletId, packageListContext('→ ' + (pk.toWh || '—')) + packageListContext(pk.moveNo))
+      + packageListMetadata(pk.type, palletIdForPackage(pk.no), packageListContext('→ ' + (pk.toWh || '—')) + packageListContext(pk.moveNo))
       + '<div class="rt"><div class="t">' + (pk.tm || '').slice(5, 16) + '</div>'
       + statusTag('移仓中') + '</div>'
       + '</div>';
@@ -2848,7 +3019,7 @@ function rowsTemp(u, list, mode, pickable) {
     return '<div class="pl-item pallet-list-row">'
       + (pickable ? ('<input type="checkbox" class="chk" data-no="' + pk.no + '" ' + (picked[pk.no] ? 'checked' : '') + ' onchange="togglePick(\'' + pk.no + '\')">') : ('<span class="idx">' + (i + 1) + '</span>'))
       + packageListHeading(pk.no, 'openPkgDetail')
-      + packageListMetadata(pk.type, pk.palletId, packageListContext(dest) + packageListContext(mode !== 'stock' ? pk.moveNo : ''))
+      + packageListMetadata(pk.type, palletIdForPackage(pk.no), packageListContext(dest) + packageListContext(mode !== 'stock' ? pk.moveNo : ''))
       + '<div class="rt">' + right + '</div>'
       + '</div>';
   }).join('');
@@ -2888,7 +3059,7 @@ function pendingCard(u, mode, withPick) {
     return '<div class="pl-item pallet-list-row">'
       + (pickable ? ('<input type="checkbox" class="chk" data-no="' + pk.no + '" ' + (picked[pk.no] ? 'checked' : '') + ' onchange="togglePick(\'' + pk.no + '\')">') : ('<span class="idx">' + (i + 1) + '</span>'))
       + packageListHeading(pk.no, 'openPkgDetail')
-      + packageListMetadata(pk.type, pk.palletId, packageListContext(dest) + packageListContext(mode !== 'stock' ? pk.moveNo : ''))
+      + packageListMetadata(pk.type, palletIdForPackage(pk.no), packageListContext(dest) + packageListContext(mode !== 'stock' ? pk.moveNo : ''))
       + '<div class="rt">' + right + '</div>'
       + '</div>';
   }).join('');
@@ -2972,7 +3143,7 @@ function batchSignFromList() {
     p.trace.unshift([p.tm, u.wh, '目的仓签收入库', '移仓单 ' + mv + ' 完成，货位 ' + loc + '，操作人 ' + u.name]);
     p.fromWh = ''; p.toWh = ''; p.moveNo = '';
     S.stats.sign++;
-    S.signedLog.unshift({ no: p.no, loc: loc, tm: nowStr(), mv: mv, type: p.type, palletId: p.palletId });
+    S.signedLog.unshift({ no: p.no, loc: loc, tm: nowStr(), mv: mv, type: p.type, palletId: palletIdForPackage(p.no) });
     n++;
   });
   S.pickedIn = {};
@@ -3007,7 +3178,6 @@ function openWhSheet() {
   $('mvTime').value = dtLocalVal(0);
   $('mvEta').value = dtLocalVal(3);
   $('mvType').value = '中转移仓';
-  $('mvPalletId').value = '';
   $('mvReason').value = '';
   $('mvRemark').value = '';
   clearTimeout(toastTimer);
@@ -3065,7 +3235,6 @@ function confirmMoveBatch() {
   var etaLocal = ($('mvEta').value || '');
   var reason = ($('mvReason').value || '').trim();
   var remark = ($('mvRemark').value || '').trim();
-  var palletId = $('mvPalletId').value.trim();
   if (!mv) { toast('请填写移仓编号', 'err'); return; }
   if (!tmLocal) { toast('请选择移仓时间', 'err'); return; }
   var n = S.outPkgs.length;
@@ -3077,9 +3246,8 @@ function confirmMoveBatch() {
     p.st = '移仓中'; p.moveNo = mv; p.moveType = mtype;
     p.fromWh = u.wh; p.toWh = toWh; p.endWh = endWh; p.transitWh = transit; p.tm = mvTime;
     p.eta = etaStr; p.remark = remark;
-    if (palletId) p.palletId = palletId;
     addWarehouseRecord(p, { type: 'move', reason: reason, remark: remark, time: mvTime, operator: u.name, wh: u.wh, moveNo: mv,
-      moveType: mtype, fromWh: u.wh, toWh: toWh, endWh: endWh, transitWh: transit, eta: etaStr, palletId: p.palletId || '' });
+      moveType: mtype, fromWh: u.wh, toWh: toWh, endWh: endWh, transitWh: transit, eta: etaStr, palletId: palletIdForPackage(p.no) });
     p.trace.unshift([mvTime, u.wh, '发起移仓 → ' + toWh,
       '移仓单 ' + mv + '（批量 ' + n + ' 件），' + mtype
         + (transit ? ('，经中转仓 ' + transit + '，终点仓 ' + endWh) : ('，终点仓 ' + endWh))
@@ -3159,7 +3327,7 @@ function scanOut() {
     p.trace.unshift([p.tm, u.wh, '目的仓签收入库', '移仓单 ' + mv + ' 完成，货位 ' + loc + '，操作人 ' + u.name]);
     p.fromWh = ''; p.toWh = ''; p.moveNo = '';
     S.stats.sign++;
-    S.signedLog.unshift({ no: p.no, loc: loc, tm: nowStr(), mv: mv, type: p.type, palletId: p.palletId });
+    S.signedLog.unshift({ no: p.no, loc: loc, tm: nowStr(), mv: mv, type: p.type, palletId: palletIdForPackage(p.no) });
     $('outScan').value = '';
     buzz(40);
     toast('已签收 · ' + p.no + ' → ' + loc, 'ok');
