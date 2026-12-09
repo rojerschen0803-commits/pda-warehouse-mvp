@@ -71,6 +71,11 @@
   .card-hd{display:flex;align-items:center;gap:9px;margin-bottom:12px;}
   .card-hd .ttl{font-size:13.5px;font-weight:700;letter-spacing:.1px;}
   .card-hd .sub{margin-left:auto;font-size:11px;color:var(--ink-3);font-weight:400;}
+  .card-hd.list-card-hd{gap:7px;min-height:26px;}
+  .list-card-hd .ttl{white-space:nowrap;}
+  .count-pill{display:inline-flex;align-items:center;flex:none;min-height:22px;padding:2px 8px;border-radius:999px;
+    background:#E8F2F9;color:#255575;font-size:11px;font-weight:600;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .list-card-hd .batch{flex:none;margin-left:auto;white-space:nowrap;}
   .lead-ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--brand-tint);color:var(--brand);}
   .lead-ic svg{width:15px;height:15px;}
 
@@ -275,10 +280,12 @@
   .modal-hd{display:flex;align-items:center;margin-bottom:12px;}
   .modal-hd .t{font-size:15px;font-weight:700;}
   .modal-hd .s{margin-left:auto;font-size:11px;color:var(--ink-3);}
+  .modal-hd .s.count-pill{margin-left:8px;color:#255575;}
+  #fcFwdPanel .modal-hd{gap:8px;}
   #fcFwdTitle:focus{outline:none;}
   #fcFwdPanel,#whSheetPanel{max-height:calc(100% - 28px);}
-  #whSheetPanel{display:flex;flex-direction:column;overflow:hidden;}
-  #whSheetPanel .modal-hd,.wh-sheet-actions{flex:none;}
+  #fcFwdPanel,#whSheetPanel{display:flex;flex-direction:column;overflow:hidden;}
+  #fcFwdPanel .modal-hd,#whSheetPanel .modal-hd,.wh-sheet-actions{flex:none;}
   .wh-sheet-fields{min-height:0;overflow-y:auto;scrollbar-width:thin;}
   .wh-sheet-actions{display:flex;gap:9px;margin-top:12px;}
   #mvNo{font-size:13px;}
@@ -334,7 +341,6 @@
   .chk{width:18px;height:18px;accent-color:#12456B;flex:none;cursor:pointer;margin:0;}
   .pickbar{display:flex;align-items:center;gap:8px;margin:2px 0 8px;}
   .pickbar .all{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2);cursor:pointer;}
-  .pickbar .batch{margin-left:auto;height:34px;font-size:12.5px;border-radius:9px;padding:0 12px;}
 
   #fcBody .plist{max-height:none;}
   #outBody .plist{max-height:none;}
@@ -389,7 +395,6 @@
   .pl-item .meta{font-size:10.5px;color:var(--ink-3);margin-top:2px;}
   .pallet-summary,.pallet-member,.pallet-record-main{flex:1;min-width:0;overflow-wrap:anywhere;}
   .pallet-summary .meta{font-size:11px;color:var(--ink-3);margin-top:4px;}
-  .batch-action{display:flex;justify-content:flex-end;margin-bottom:8px;}
   .pallet-move-items .pl-item{gap:10px;}
   .pallet-move-items .btn{flex:none;}
   .pallet-move-members{color:var(--ink-3);font-size:11px;line-height:1.55;margin-top:5px;}
@@ -662,7 +667,7 @@
       <div id="outBody"></div>
     </div>
 
-    <!-- 托盘转移与退回 -->
+    <!-- 整托预报、转移与退回 -->
     <div class="screen" id="scr-pallet-move">
       <div class="scanbar">
         <svg class="ui-icon ico" aria-hidden="true" focusable="false"><use href="#pda-icon-pallet"/></svg>
@@ -782,7 +787,7 @@
 
 <div class="modal-mask" id="outBackMask" onclick="closeOutBack()"></div>
 <div class="modal-box" id="outBackPanel">
-  <div class="modal-hd"><span class="t" id="outBackTitle">转运退回</span><span class="s" id="outBackSub">共 0 件</span></div>
+  <div class="modal-hd"><span class="t" id="outBackTitle">转运退回</span><span class="s count-pill" id="outBackSub">共 0 件</span></div>
   <div style="font-size:10.5px;color:var(--ink-3);margin-bottom:5px;">退回仓库</div>
   <div style="display:flex;align-items:center;gap:8px;background:var(--brand-tint);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
     <span class="lead-ic" style="width:22px;height:22px;background:#fff;">
@@ -813,46 +818,48 @@
 
 <div class="modal-mask" id="fcFwdMask" onclick="closeFcFwd()"></div>
 <div class="modal-box" id="fcFwdPanel" role="dialog" aria-modal="true" aria-labelledby="fcFwdTitle" inert onkeydown="if(event.key==='Escape') closeFcFwd()">
-  <div class="modal-hd"><span class="t" id="fcFwdTitle" tabindex="-1">批量预报发运</span><span class="s" id="fcFwdSub">共 0 件</span></div>
-  <div id="fwdNoWrap" style="display:none;">
-    <div class="fwd-field-label">包裹订单号 <span style="color:#B42318;">*</span></div>
-    <input class="input code" id="fwdPkgNo" placeholder="修改包裹订单号" style="height:38px;font-size:13px;padding:0 10px;">
-  </div>
-  <div class="fwd-field-label">发运单号</div>
-  <input class="input code" id="fwdTn" placeholder="多个包裹共用此发运单号" style="height:38px;font-size:13px;padding:0 10px;">
-  <div class="fwd-field-label">类型</div>
-  <div class="segmented" id="fwdTypeSeg" style="margin-bottom:0;">
-    <button class="on" onclick="fwdTypeSel('散包')">散包</button>
-    <button onclick="fwdTypeSel('整票')">整票</button>
-  </div>
-  <div class="fwd-field-label">起始仓</div>
-  <select class="input" id="fwdStartWhSel" disabled style="height:38px;font-size:13px;padding:0 9px;"></select>
-  <div class="fwd-field-label">预报终点仓</div>
-  <select class="input" id="fwdWh" style="height:38px;font-size:13px;padding:0 9px;" onchange="renderFwdTransitOpts()"></select>
-  <div class="fwd-field-label">是否中转</div>
-  <div class="segmented" id="fwdTransitSeg" style="margin-bottom:0;">
-    <button type="button" class="on" onclick="fwdTransitSel('否')">否</button>
-    <button type="button" onclick="fwdTransitSel('是')">是</button>
-  </div>
-  <div id="fwdTransitWrap" hidden>
-    <div class="fwd-field-label">中转仓</div>
-    <select class="input" id="fwdTransitWh" style="height:38px;font-size:13px;padding:0 9px;"></select>
-  </div>
-  <div class="fwd-field-label">备注</div>
-  <input class="input" id="fwdRemark" placeholder="选填，如 客户要求周五前发运" style="height:38px;font-size:13px;padding:0 10px;">
-  <div class="fwd-photos" id="fwdPhotos">
-    <div class="fwd-photo-hd"><label for="fwdPhotoInput">发运图片</label><span class="fwd-photo-count" id="fwdPhotoCount" aria-live="polite">0/4</span></div>
-    <input type="file" id="fwdPhotoInput" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="selectFcFwdPhotos(this)">
-    <div class="fwd-photo-grid">
-      <div class="fwd-photo-tiles" id="fwdPhotoGrid"></div>
-      <button type="button" class="fwd-photo-add" id="fwdPhotoAdd" onclick="$('fwdPhotoInput').click()" aria-label="添加图片" aria-describedby="fwdPhotoHelp">
-        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-camera"/></svg><span>添加图片</span>
-      </button>
+  <div class="modal-hd"><span class="t" id="fcFwdTitle" tabindex="-1">批量预报发运</span><span class="count-pill" id="fcFwdSub">共 0 件</span></div>
+  <div class="wh-sheet-fields" id="fcFwdFields">
+    <div id="fwdNoWrap" style="display:none;">
+      <div class="fwd-field-label">包裹订单号 <span style="color:#B42318;">*</span></div>
+      <input class="input code" id="fwdPkgNo" placeholder="修改包裹订单号" style="height:38px;font-size:13px;padding:0 10px;">
     </div>
-    <div class="fwd-photo-help" id="fwdPhotoHelp">选填，支持 JPG、PNG、WebP，单张不超过 10 MB</div>
-    <div class="fwd-photo-error" id="fwdPhotoError" role="status"></div>
+    <div class="fwd-field-label">发运单号</div>
+    <input class="input code" id="fwdTn" placeholder="多个包裹共用此发运单号" style="height:38px;font-size:13px;padding:0 10px;">
+    <div class="fwd-field-label">类型</div>
+    <div class="segmented" id="fwdTypeSeg" style="margin-bottom:0;">
+      <button class="on" onclick="fwdTypeSel('散包')">散包</button>
+      <button onclick="fwdTypeSel('整票')">整票</button>
+    </div>
+    <div class="fwd-field-label">起始仓</div>
+    <select class="input" id="fwdStartWhSel" disabled style="height:38px;font-size:13px;padding:0 9px;"></select>
+    <div class="fwd-field-label">预报终点仓</div>
+    <select class="input" id="fwdWh" style="height:38px;font-size:13px;padding:0 9px;" onchange="renderFwdTransitOpts()"></select>
+    <div class="fwd-field-label">是否中转</div>
+    <div class="segmented" id="fwdTransitSeg" style="margin-bottom:0;">
+      <button type="button" class="on" onclick="fwdTransitSel('否')">否</button>
+      <button type="button" onclick="fwdTransitSel('是')">是</button>
+    </div>
+    <div id="fwdTransitWrap" hidden>
+      <div class="fwd-field-label">中转仓</div>
+      <select class="input" id="fwdTransitWh" style="height:38px;font-size:13px;padding:0 9px;"></select>
+    </div>
+    <div class="fwd-field-label">备注</div>
+    <input class="input" id="fwdRemark" placeholder="选填，如 客户要求周五前发运" style="height:38px;font-size:13px;padding:0 10px;">
+    <div class="fwd-photos" id="fwdPhotos">
+      <div class="fwd-photo-hd"><label for="fwdPhotoInput">发运图片</label><span class="fwd-photo-count" id="fwdPhotoCount" aria-live="polite">0/4</span></div>
+      <input type="file" id="fwdPhotoInput" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="selectFcFwdPhotos(this)">
+      <div class="fwd-photo-grid">
+        <div class="fwd-photo-tiles" id="fwdPhotoGrid"></div>
+        <button type="button" class="fwd-photo-add" id="fwdPhotoAdd" onclick="$('fwdPhotoInput').click()" aria-label="添加图片" aria-describedby="fwdPhotoHelp">
+          <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-camera"/></svg><span>添加图片</span>
+        </button>
+      </div>
+      <div class="fwd-photo-help" id="fwdPhotoHelp">选填，支持 JPG、PNG、WebP，单张不超过 10 MB</div>
+      <div class="fwd-photo-error" id="fwdPhotoError" role="status"></div>
+    </div>
   </div>
-  <div style="display:flex;gap:9px;margin-top:14px;">
+  <div class="wh-sheet-actions">
     <button class="btn btn-ghost" style="flex:1;" onclick="closeFcFwd()">取消</button>
     <button class="btn btn-primary" id="fcFwdConfirm" style="flex:1.6;" onclick="confirmFcFwd()">确认预报</button>
   </div>
@@ -860,7 +867,7 @@
 
 <div class="modal-mask" id="sheetMask" onclick="closeWhSheet()"></div>
 <div class="modal-box" id="whSheetPanel">
-  <div class="modal-hd"><span class="t">发起移仓</span><span class="s" id="whSheetSub">共 0 件</span></div>
+  <div class="modal-hd"><span class="t">发起移仓</span><span class="s count-pill" id="whSheetSub">共 0 件</span></div>
   <div class="wh-sheet-fields" id="whSheetFields">
     <div style="font-size:10.5px;color:var(--ink-3);margin-bottom:5px;">起始仓</div>
     <select class="input" id="mvStartWhSel" disabled style="height:38px;font-size:13px;padding:0 9px;"></select>
@@ -1078,7 +1085,7 @@ var SEED_SIGNED = [
 ];
 
 var S = { user: null, page: 'login', mode: 'move', inPkg: null, outPkgs: [], srPkg: null, pkBox: null, signedLog: SEED_SIGNED.slice(), inLog: [], lastIn: null, dtPkg: null, warehouseRecord: null, prevPage: 'in', pickedIn: {}, allSignLog: null,
-  inView: 'list', packView: 'list', outView: 'list', inTab: 'today', packTab: 'today', palletTab: 'today', activePallet: null, palletMove: null, outTab: 'today', fcTab: 'today', fcSt: 'all', fcSel: {}, fwdType: '散包', fcPhotoDraft: null, outBackNo: '', outTransit: null, signTab: 'wait', signRange: 'today', srPkg: null, stats: { in: 0, out: 0, sign: 0 } };
+  inView: 'list', packView: 'list', outView: 'list', inTab: 'today', packTab: 'today', palletTab: 'today', activePallet: null, palletMove: null, outTab: 'today', fcTab: 'today', fcSt: 'all', fwdType: '散包', fcPhotoDraft: null, outBackNo: '', outTransit: null, signTab: 'wait', signRange: 'today', srPkg: null, stats: { in: 0, out: 0, sign: 0 } };
 var NF = { in: '', pack: '', out: '', search: '' };   // 未找到的单号（各页独立）
 
 function $(id) { return document.getElementById(id); }
@@ -1175,7 +1182,7 @@ function showScreen(name) {
     tools: ['工具', '仓内作业'],
     pack: ['装箱入库', '扫箱号 → 整箱落位'],
     pallet: ['装托管理', '扫托ID → 绑定包裹'],
-    'pallet-move': isPalletReturn() ? ['托盘退回', '扫托ID · 整托退回'] : ['托盘转移', '扫托ID · 整托移仓'],
+    'pallet-move': palletMoveScreen ? PALLET_OPERATIONS[S.palletMove.origin].header : null,
     out: ['出库转运', S.mode === 'move' ? '发起移仓 · 扫包裹选目的仓' : '到货签收 · 扫包裹入库'],
     search: ['扫码查件', '位置 / 状态 / 轨迹'],
     detail: ['包裹明细', '在库信息与流转轨迹'],
@@ -1296,11 +1303,15 @@ function notFoundCard(kind, no, title, desc, actions) {
     + '</div>';
 }
 function createPkg(opt) {
+  var forecast = opt.st === '移仓中' ? null : FC.find(function (record) {
+    return record.palletForecast && record.st === '已预报' && (record.no === opt.no || palletPackageNo(record.no) === opt.no);
+  });
   var p = {
     no: opt.no, tn: opt.tn || '', cid: opt.cid || '—', goods: opt.goods || '未登记物品',
     type: opt.type || '散包', pkgs: opt.pkgs || 1, boxes: opt.boxes || 0,
     st: opt.st || '待入库', wh: opt.wh || '', forecastWh: opt.forecastWh || '',
-    endWh: opt.endWh || opt.forecastWh || '', transitWh: opt.transitWh || '',
+    endWh: forecast ? forecast.endWh : (opt.endWh || opt.forecastWh || ''),
+    transitWh: forecast ? forecast.transitWh : (opt.transitWh || ''),
     loc: opt.loc || '', tm: nowStr(), moveNo: '', fromWh: '', toWh: '',
     trace: [[nowStr(), opt.wh || opt.forecastWh || '—', opt.traceTitle || '手动登记', opt.traceDesc || 'PDA 手动登记单号']]
   };
@@ -1310,6 +1321,13 @@ function createPkg(opt) {
 
 function emptyHtml(icon, t1, t2) {
   return '<div class="empty"><div class="ill">' + icon + '</div><div class="t1">' + t1 + '</div><div class="t2">' + t2 + '</div></div>';
+}
+function listCardHeading(icon, title, count, action) {
+  var summary = typeof count === 'number' ? count + ' 件' : count;
+  return '<div class="card-hd list-card-hd"><span class="lead-ic">' + icon + '</span>'
+    + '<span class="ttl">' + escapeRecordText(title) + '</span>'
+    + '<span class="count-pill" aria-live="polite">' + escapeRecordText(summary) + '</span>'
+    + (action || '') + '</div>';
 }
 
 /* ==================== 工作台 ==================== */
@@ -1364,33 +1382,16 @@ function renderFc() {
   var list = byTime.filter(function (x) { return S.fcSt === 'all' || x.st === S.fcSt; })
     .sort(function (a, c) { return (c.tm || '').localeCompare(a.tm || ''); });
 
-  var pickable = (S.fcSt === '未预报');
-  var picked = S.fcSel || {};
-  var pickableList = list.filter(function (x) { return x.st === '未预报'; });
-  var pickedCnt = pickableList.filter(function (x) { return picked[x.no]; }).length;
-  var allOn = pickableList.length > 0 && pickedCnt === Math.min(pickableList.length, 30);
-
   var rows = list.slice(0, 40).map(function (r, k) {
     var context = r.st === '已预报' ? [r.tn, r.forecastWh, r.remark].map(packageListContext).join('') : '';
-    var canPick = pickable && r.st === '未预报';
     return '<div class="pl-item pallet-list-row">'
-      + (canPick
-        ? ('<input type="checkbox" class="chk" data-fc="' + r.no + '" ' + (picked[r.no] ? 'checked' : '') + ' onchange="toggleFcPick(\'' + r.no + '\')">')
-        : ('<span class="idx">' + (k + 1) + '</span>'))
+      + '<span class="idx">' + (k + 1) + '</span>'
       + packageListHeading(r.no, 'openFcDetail')
       + packageListMetadata(r.type, palletIdForPackage(r.no), context)
       + '<div class="rt"><div class="t">' + (r.tm || '').slice(5, 16) + '</div>'
       + statusTag(r.st) + '</div>'
       + '</div>';
   }).join('');
-
-  var bar = '';
-  if (pickable && pickableList.length) {
-    bar = '<div class="pickbar">'
-      + '<label class="all"><input type="checkbox" class="chk" ' + (allOn ? 'checked' : '') + ' onchange="toggleFcPickAll()">全选</label>'
-      + '<button class="btn btn-primary btn-sm batch" onclick="openFcFwd()">批量预报发运（' + pickedCnt + '）</button>'
-      + '</div>';
-  }
 
   var chips = '<div class="fchips">'
     + '<span class="fc-chip ' + (S.fcSt === 'all' ? 'on' : '') + '" onclick="fcStSwitch(\'all\')">全部 ' + byTime.length + '</span>'
@@ -1401,8 +1402,8 @@ function renderFc() {
   b.innerHTML = segTabs('fcTabs', S.fcTab, '今日预报', '全部预报', 'fcTabSwitch')
     + chips
     + '<div class="card">'
-    + '<div class="card-hd"><span class="lead-ic">' + IC.file + '</span><span class="ttl">' + (S.fcSt === 'all' ? '预报记录' : S.fcSt) + '</span><span class="sub">' + list.length + ' 件</span></div>'
-    + bar
+    + listCardHeading(IC.file, S.fcSt === 'all' ? '预报记录' : S.fcSt, list.length + ' 件',
+      S.fcSt === '未预报' ? palletMoveButton('fc') : '')
     + '<div class="plist">' + (rows || '<div style="font-size:11.5px;color:var(--ink-3);padding:6px 0 8px;">'
         + (S.fcSt === 'all' ? (S.fcTab === 'all' ? '暂无预报记录' : '今日还没有预报记录') : ('暂无' + S.fcSt + '的记录')) + '</div>') + '</div>'
     + '</div>';
@@ -1467,44 +1468,10 @@ function renderFcPhotoCard(r) {
     }).join('') + '</div></div>';
 }
 function fcEdit() {
-  var r = S.fcDetail; if (!r) return;
-  S.fcModalMode = 'edit';
-  S.fcSel = {}; S.fcSel[r.no] = 1;
-  openFcFwd(true);
+  openFcFwd(true, true);
 }
 function fcFwdOne() {
-  var r = S.fcDetail; if (!r) return;
-  S.fcModalMode = 'single';
-  S.fcSel = {}; S.fcSel[r.no] = 1;
   openFcFwd(true);
-}
-function toggleFcPick(no) {
-  S.fcSel = S.fcSel || {};
-  if (S.fcSel[no]) delete S.fcSel[no]; else S.fcSel[no] = 1;
-  buzz(15);
-  updateFcBar();
-}
-function toggleFcPickAll() {
-  var byTime = FC.filter(function (x) { return S.fcTab === 'all' || isToday(x.tm); });
-  var list = byTime.filter(function (x) { return (S.fcSt === 'all' || x.st === S.fcSt) && x.st === '未预报'; });
-  var cnt = list.filter(function (x) { return S.fcSel[x.no]; }).length;
-  var allOn = list.length > 0 && cnt === Math.min(list.length, 30);
-  S.fcSel = {};
-  if (!allOn) list.slice(0, 30).forEach(function (x) { S.fcSel[x.no] = 1; });
-  document.querySelectorAll('#fcBody .pl-item .chk').forEach(function (cb) {
-    cb.checked = !!S.fcSel[cb.getAttribute('data-fc')];
-  });
-  buzz(20);
-  updateFcBar();
-}
-function updateFcBar() {
-  var byTime = FC.filter(function (x) { return S.fcTab === 'all' || isToday(x.tm); });
-  var list = byTime.filter(function (x) { return (S.fcSt === 'all' || x.st === S.fcSt) && x.st === '未预报'; });
-  var cnt = list.filter(function (x) { return S.fcSel[x.no]; }).length;
-  var btn = document.querySelector('#fcBody .batch');
-  if (btn) btn.textContent = '批量预报发运（' + cnt + '）';
-  var all = document.querySelector('#fcBody .pickbar .all .chk');
-  if (all) all.checked = (list.length > 0 && cnt === Math.min(list.length, 30));
 }
 var fcPhotoLimit = 4;
 var fcPhotoMaxBytes = 10 * 1024 * 1024;
@@ -1596,20 +1563,34 @@ function removeFcFwdPhoto(index) {
   renderFcFwdPhotos();
   $('fwdPhotoAdd').focus();
 }
-function openFcFwd(single) {
-  if (!S.fcModalMode) S.fcModalMode = 'batch';
+function forecastRecordsReady(records) {
+  return new Set(records.map(function (r) { return r.no; })).size === records.length
+    && records.every(function (r) {
+      var saved = findFc(r.no);
+      return r.st === '未预报' && (!saved || saved === r);
+    });
+}
+function openFcFwd(single, editing) {
   var u = S.user;
-  var nos = Object.keys(S.fcSel || {});
-  if (!nos.length) { toast('请先勾选要预报的包裹', 'err'); return; }
-  if (!S.fcModalMode) S.fcModalMode = 'batch';
-  var editing = (S.fcModalMode === 'edit');
-  var first = findFc(nos[0]) || {};
+  if (!u) return;
+  var queue = single ? null : S.palletMove;
+  if (!single && (S.page !== 'pallet-move' || !queue || queue.origin !== 'fc')) {
+    toast('请先扫描待预报托盘', 'err');
+    return;
+  }
+  if (single && (!S.fcDetail || !FC.includes(S.fcDetail))) return;
+  var records = single ? [S.fcDetail] : queuedPalletPackages();
+  if (!records) return;
+  if (!records.length) { toast('请先扫描待预报托盘', 'err'); return; }
+  if (!forecastRecordsReady(records)) { toast('待预报包裹状态已变化，请重新确认', 'err'); return; }
+  var first = records[0];
+  var palletCount = queue ? queue.entries.length : 0;
   $('fcFwdTitle').textContent = editing ? '编辑预报' : (single ? '预报发运' : '批量预报发运');
   $('fcFwdConfirm').textContent = editing ? '保存修改' : '确认预报';
-  $('fcFwdSub').textContent = '共 ' + nos.length + ' 件';
+  $('fcFwdSub').textContent = palletCount ? (palletCount + ' 托 · ' + records.length + ' 件') : '共 ' + records.length + ' 件';
   var noWrap = $('fwdNoWrap');
   if (noWrap) {
-    var showNo = editing && nos.length === 1;
+    var showNo = !!editing;
     noWrap.style.display = showNo ? 'block' : 'none';
     if (showNo) $('fwdPkgNo').value = first.no || '';
   }
@@ -1633,18 +1614,19 @@ function openFcFwd(single) {
   renderFwdTransitOpts(first.transitWh || '');
   resetFcFwdPhotos();
   var original = single ? (first.photos || []) : [];
-  var limit = single ? fcPhotoLimit : nos.reduce(function (available, no) {
-    var record = findFc(no);
-    return record && record.st !== '已预报' ? Math.min(available, fcPhotoLimit - (record.photos || []).length) : available;
+  var limit = single ? fcPhotoLimit : records.reduce(function (available, record) {
+    return Math.min(available, fcPhotoLimit - (record.photos || []).length);
   }, fcPhotoLimit);
   S.fcPhotoDraft = { photos: original.slice(), original: original, limit: limit, reading: false, error: '',
-    batch: !single, trigger: document.activeElement };
+    batch: !single, editing: !!editing, records: records.slice(), queue: queue, palletCount: palletCount,
+    trigger: document.activeElement };
   renderFcFwdPhotos();
   clearTimeout(toastTimer);
   $('toast').className = 'toast';
   $('fcFwdMask').classList.add('show');
   $('fcFwdPanel').inert = false;
   $('fcFwdPanel').classList.add('show');
+  $('fcFwdFields').scrollTop = 0;
   document.getElementById('device').classList.add('sheet-open');
   $('fcFwdTitle').focus({ preventScroll: true });
 }
@@ -1676,7 +1658,6 @@ function closeFcFwd() {
   $('fcFwdPanel').classList.remove('show');
   $('fcFwdPanel').inert = true;
   document.getElementById('device').classList.remove('sheet-open');
-  S.fcModalMode = null;
   resetFcFwdPhotos();
   if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true });
 }
@@ -1689,13 +1670,25 @@ function fwdTypeSel(t) {
 function confirmFcFwd() {
   var u = S.user;
   var draft = S.fcPhotoDraft;
-  if (!draft || draft.reading) return;
-  var nos = Object.keys(S.fcSel || {});
-  if (!nos.length) { toast('请先勾选包裹', 'err'); return; }
+  if (!u || !draft || draft.reading) return;
+  var records = draft.records;
+  var queueChanged = false;
+  if (draft.batch) {
+    var queue = S.palletMove;
+    var current = queue === draft.queue && S.page === 'pallet-move' ? queuedPalletPackages() : [];
+    if (!current) return;
+    queueChanged = queue !== draft.queue || queue.entries.length !== draft.palletCount
+      || current.length !== records.length || current.some(function (r, i) { return r !== records[i]; });
+  }
+  if (queueChanged || (!draft.batch && !FC.includes(records[0])) || !forecastRecordsReady(records)) {
+    closeFcFwd();
+    toast('待预报包裹或托盘状态已变化，请重新确认', 'err');
+    return;
+  }
   var tn = ($('fwdTn').value || '').trim();
   var wh = ($('fwdWh').value || '');
   var remark = ($('fwdRemark').value || '').trim();
-  var editing = (S.fcModalMode === 'edit');
+  var editing = draft.editing;
   var transit = (S.fwdTransit === '是') ? ($('fwdTransitWh').value || '') : '';
   if (!wh) { toast('请选择预报终点仓', 'err'); return; }
   if (wh === u.wh) { toast('预报终点仓不能是起始仓（' + u.wh + '）', 'err'); return; }
@@ -1706,18 +1699,16 @@ function confirmFcFwd() {
   var type = S.fwdType || '散包';
   /* 编辑模式：允许修改包裹订单号（仅单件） */
   var newNo = '';
-  if (editing && nos.length === 1) {
+  if (editing) {
     newNo = ($('fwdPkgNo').value || '').trim();
     if (!newNo) { toast('请填写包裹订单号', 'err'); return; }
-    if (newNo !== nos[0]) {
+    if (newNo !== records[0].no) {
       if (findFc(newNo)) { toast('该单号已在预报列表中，不能重复', 'err'); return; }
     }
   }
-  var n = 0;
-  nos.forEach(function (no) {
-    var r = findFc(no);
-    if (!r) return;
-    if (!editing && r.st === '已预报') return;
+  var newRecords = draft.batch ? records.filter(function (r) { return !FC.includes(r); }) : [];
+  var dispatchTime = nowStr();
+  records.forEach(function (r) {
     if (editing && newNo && newNo !== r.no) {
       var oldNo = r.no;
       var knownNewNo = PKGS.some(function (pkg) { return pkg.no === newNo; }) || palletForPackage(newNo);
@@ -1744,28 +1735,40 @@ function confirmFcFwd() {
     }
     if (!editing) {
       r.st = '已预报';
-      r.fwdTm = nowStr();
+      r.fwdTm = dispatchTime;
       r.operator = u.name;
     }
-    n++;
+    if (draft.batch) r.palletForecast = true;
+    if (r.palletForecast) syncPalletForecastRoute(r);
   });
-  S.fcSel = {};
-  S.fcModalMode = null;
-  closeFcFwd();
-  if (!n) { toast(editing ? '没有可保存的记录' : '勾选的包裹已预报', 'err'); return; }
+  if (newRecords.length) FC.unshift.apply(FC, newRecords);
+  if (draft.batch) go('fc');
+  else {
+    closeFcFwd();
+    renderFc();
+  }
   buzz(45);
   var routeTip = transit ? ('，起始 ' + u.wh + ' → 中转 ' + transit + ' → 终点 ' + wh) : ('，起始 ' + u.wh + ' → 终点 ' + wh);
-  toast(editing ? ('已保存修改 · ' + n + ' 件' + routeTip) : ('预报发运成功 · ' + n + ' 件' + (tn ? ('（' + tn + '）') : '') + routeTip), 'ok');
-  renderFc(); renderHome();
+  var count = (draft.batch ? draft.palletCount + ' 托 · ' : '') + records.length + ' 件';
+  toast(editing ? ('已保存修改 · ' + count + routeTip) : ('预报发运成功 · ' + count + (tn ? ('（' + tn + '）') : '') + routeTip), 'ok');
+  renderHome();
   if (S.page === 'detail' && S.fcDetail) renderFcDetail();
 }
 
-function fcStSwitch(st) { S.fcSt = st; S.fcSel = {}; renderFc(); }
+function fcStSwitch(st) { S.fcSt = st; renderFc(); }
 function fcTabSwitch(t) { S.fcTab = t; renderFc(); }
+function forecastRecordDraft(no) {
+  var p = findPkg(no);
+  var type = (p && p.type) || '散包';
+  var qty = p ? (type === '整票' ? (p.boxes || 1) : (p.pkgs || 1)) : 1;
+  return {
+    no: no, tn: (p && p.tn) || '', type: type, qty: qty, cid: (p && p.cid) || '待补',
+    st: '未预报', tm: nowStr(), fwdTm: '', operator: ''
+  };
+}
 function scanFc() {
   var no = ($('fcScan').value || '').trim();
   if (!no) { toast('请扫描或输入包裹单号', 'err'); return; }
-  var u = S.user;
   var exist = findFc(no);
   if (exist) {
     $('fcScan').value = '';
@@ -1773,17 +1776,7 @@ function scanFc() {
     buzz(100);
     return;
   }
-  var p = findPkg(no);
-  var qty = 1, cid = '待补', type = '散包';
-  if (p) {
-    type = p.type || '散包';
-    qty = (type === '整票') ? (p.boxes || 1) : (p.pkgs || 1);
-    cid = p.cid || '待补';
-  }
-  FC.unshift({
-    no: no, tn: (p && p.tn) || '', type: type, qty: qty, cid: cid,
-    st: '未预报', tm: nowStr(), fwdTm: '', operator: ''
-  });
+  FC.unshift(forecastRecordDraft(no));
   S.fcTab = 'today'; S.fcSt = '未预报';
   $('fcScan').value = '';
   buzz(35);
@@ -1850,8 +1843,7 @@ function renderIn() {
   }).join('');
   b.innerHTML = segTabs('inTabs', S.inTab, '今日入库', '全部在库', 'inTabSwitch')
     + '<div class="card">'
-    + '<div class="card-hd"><span class="lead-ic">' + IC.box + '</span><span class="ttl">' + (S.inTab === 'all' ? '本仓在库' : '今日入库') + '</span><span class="sub">' + list.length + ' 件</span></div>'
-    + palletMoveButton('in')
+    + listCardHeading(IC.box, S.inTab === 'all' ? '本仓在库' : '今日入库', list.length, palletMoveButton('in'))
     + '<div class="plist">' + (rows || '<div style="font-size:11.5px;color:var(--ink-3);padding:6px 0 8px;">' + (S.inTab === 'all' ? '本仓暂无在库包裹' : '今日还没有入库记录') + '</div>') + '</div>'
     + '</div>';
 }
@@ -2558,6 +2550,15 @@ function palletPackages(pallet) {
       || PKGS.find(function (p) { return palletPackageNo(p.no) === no; });
   });
 }
+function syncPalletForecastRoute(record) {
+  var no = palletPackageNo(record.no);
+  var pkg = PKGS.find(function (p) { return p.no === no; })
+    || PKGS.find(function (p) { return palletPackageNo(p.no) === no; });
+  if (pkg) {
+    pkg.endWh = record.endWh;
+    pkg.transitWh = record.transitWh;
+  }
+}
 function palletWarehouse(pallet) {
   var packages = palletPackages(pallet);
   var first = packages[0];
@@ -2689,14 +2690,37 @@ function finishPallet() {
   toast('装托完成 · ' + current.id + ' · ' + current.pkgs.length + ' 件', 'ok');
 }
 
-/* ==================== 托盘转移与退回 ==================== */
+/* ==================== 整托预报、转移与退回 ==================== */
+var PALLET_OPERATIONS = {
+  fc: {
+    header: ['托盘预报发运', '扫托ID · 整托预报'], batchLabel: '批量预报发运', submitLabel: '发起预报',
+    queueTitle: '待预报托盘', quickLabel: '本仓未预报：', emptyHint: '请扫描或输入本仓未预报的托ID。',
+    invalidHint: '预报须整托处理，托内包裹需全部未预报、未在途，且托盘属于本仓',
+    emptyTrayHint: '空托盘无法预报', staleState: '预报', opener: 'openFcFwd(false)', close: closeFcFwd, buttonStyle: 'btn-primary'
+  },
+  in: {
+    header: ['托盘转移', '扫托ID · 整托移仓'], batchLabel: '批量转运', submitLabel: '发起移仓',
+    queueTitle: '待转移托盘', quickLabel: '本仓在库：', emptyHint: '请扫描或输入本仓在库的托ID。',
+    invalidHint: '托内包裹须全部在本仓在库，才能整托移仓',
+    emptyTrayHint: '空托盘无法移仓', staleState: '在库', opener: 'openWhSheet()', close: closeWhSheet, buttonStyle: 'btn-primary'
+  },
+  out: {
+    header: ['托盘退回', '扫托ID · 整托退回'], batchLabel: '批量退回', submitLabel: '发起退回',
+    queueTitle: '待退回托盘', quickLabel: '本仓在途：', emptyHint: '请扫描或输入本仓发出的在途托ID。',
+    invalidHint: '托内包裹须全部由本仓发出且仍在途，才能整托退回',
+    emptyTrayHint: '空托盘无法退回', staleState: '在途', opener: 'openOutBackBatch()', close: closeOutBack, buttonStyle: 'btn-danger'
+  }
+};
 function isPalletReturn() {
   return S.page === 'pallet-move' && S.palletMove && S.palletMove.origin === 'out';
 }
+function isPalletForecast() {
+  return S.page === 'pallet-move' && S.palletMove && S.palletMove.origin === 'fc';
+}
 function palletMoveButton(origin) {
-  var returning = origin === 'out';
-  return '<div class="batch-action"><button type="button" class="btn ' + (returning ? 'btn-danger' : 'btn-primary') + ' btn-sm batch"'
-    + ' onclick="openPalletMove(\'' + origin + '\')">' + (returning ? '批量退回' : '批量转运') + '</button></div>';
+  var operation = PALLET_OPERATIONS[origin];
+  return '<button type="button" class="btn ' + operation.buttonStyle + ' btn-sm batch"'
+    + ' onclick="openPalletMove(\'' + origin + '\')">' + operation.batchLabel + '</button>';
 }
 function openPalletMove(origin) {
   S.palletMove = { origin: origin, entries: [] };
@@ -2705,24 +2729,37 @@ function openPalletMove(origin) {
   renderPalletMove();
 }
 function closePalletMoveSheet() {
-  if (isPalletReturn()) closeOutBack();
-  else closeWhSheet();
+  if (S.palletMove) PALLET_OPERATIONS[S.palletMove.origin].close();
 }
 function canReturnPackage(pkg) {
   return pkg && pkg.st === '移仓中' && pkg.fromWh === S.user.wh;
 }
-function availablePalletPackages(pallet) {
+function forecastPalletPackages(pallet, drafts) {
   var packages = palletPackages(pallet);
-  if (!packages.length || new Set(packages).size !== packages.length) return null;
+  if (palletWarehouse(pallet) !== S.user.wh || packages.some(function (p) {
+    return p && (p.st === '移仓中' || (p.wh && p.wh !== S.user.wh));
+  })) return null;
+  return pallet.pkgs.map(function (no) {
+    return findFc(no)
+      || FC.find(function (r) { return palletPackageNo(r.no) === no; })
+      || drafts.find(function (r) { return r.no === no; })
+      || forecastRecordDraft(no);
+  });
+}
+function availablePalletPackages(pallet, forecastDrafts) {
+  var forecasting = isPalletForecast();
+  var packages = forecasting ? forecastPalletPackages(pallet, forecastDrafts || []) : palletPackages(pallet);
+  if (!packages || !packages.length || new Set(packages).size !== packages.length) return null;
   var returning = isPalletReturn();
   var available = packages.every(function (p) {
     if (!p || palletForPackage(p.no) !== pallet) return false;
+    if (forecasting) return p.st === '未预报';
     return returning ? canReturnPackage(p) : p.st === '已入库' && p.wh === S.user.wh;
   });
   return available ? packages : null;
 }
 function renderPalletMove() {
-  var returning = isPalletReturn();
+  var operation = PALLET_OPERATIONS[S.palletMove.origin];
   var entries = S.palletMove.entries;
   var count = entries.reduce(function (total, entry) { return total + entry.packages.length; }, 0);
   var rows = entries.map(function (entry, i) {
@@ -2738,19 +2775,17 @@ function renderPalletMove() {
   var examples = PALLETS.filter(function (pallet) {
     return !entries.some(function (entry) { return entry.pallet === pallet; }) && availablePalletPackages(pallet);
   }).slice(0, 3);
-  var chips = examples.length ? '<div class="quick"><span class="lb">' + (returning ? '本仓在途：' : '本仓在库：') + '</span>'
+  var chips = examples.length ? '<div class="quick"><span class="lb">' + operation.quickLabel + '</span>'
     + examples.map(function (pallet) {
       return '<button type="button" class="q" onclick="scanPalletMove(' + escapeRecordText(JSON.stringify(pallet.id)) + ')">'
         + escapeRecordText(pallet.id) + '</button>';
     }).join('') + '</div>' : '';
-  var empty = returning ? '请扫描或输入本仓发出的在途托ID。' : '请扫描或输入本仓在库的托ID。';
   $('plMoveBody').innerHTML = chips + '<div class="card">'
-    + '<div class="card-hd"><span class="lead-ic">' + IC.pallet + '</span><span class="ttl">' + (returning ? '待退回托盘' : '待转移托盘') + '</span>'
-    + '<span class="sub" aria-live="polite">' + entries.length + ' 托 · ' + count + ' 件</span></div>'
-    + '<div class="pallet-move-items">' + (rows || '<div class="pallet-empty">' + empty + '</div>') + '</div></div>'
-    + '<div class="pallet-move-actions"><button type="button" class="btn ' + (returning ? 'btn-danger' : 'btn-primary') + ' btn-lg btn-block"'
-    + ' onclick="' + (returning ? 'openOutBackBatch()' : 'openWhSheet()') + '"'
-    + (entries.length ? '' : ' disabled') + '>' + (returning ? '发起退回' : '发起移仓') + '</button></div>';
+    + listCardHeading(IC.pallet, operation.queueTitle, entries.length + ' 托 · ' + count + ' 件')
+    + '<div class="pallet-move-items">' + (rows || '<div class="pallet-empty">' + operation.emptyHint + '</div>') + '</div></div>'
+    + '<div class="pallet-move-actions"><button type="button" class="btn ' + operation.buttonStyle + ' btn-lg btn-block"'
+    + ' onclick="' + operation.opener + '"'
+    + (entries.length ? '' : ' disabled') + '>' + operation.submitLabel + '</button></div>';
 }
 function scanPalletMove(id) {
   var draft = S.palletMove;
@@ -2758,16 +2793,14 @@ function scanPalletMove(id) {
   var scan = $('plMoveScan');
   var no = (id || scan.value).trim();
   var pallet = findPallet(no);
-  var returning = isPalletReturn();
+  var operation = PALLET_OPERATIONS[draft.origin];
   var error = '';
   var packages;
   if (!no) error = '请扫描或输入托ID';
   else if (!pallet) error = '未找到该托盘';
-  else if (draft.entries.some(function (entry) { return entry.pallet === pallet; })) error = returning ? '该托盘已在待退回清单' : '该托盘已在待转移清单';
-  else if (!pallet.pkgs.length) error = returning ? '空托盘无法退回' : '空托盘无法移仓';
-  else if (!(packages = availablePalletPackages(pallet))) {
-    error = returning ? '托内包裹须全部由本仓发出且仍在途，才能整托退回' : '托内包裹须全部在本仓在库，才能整托移仓';
-  }
+  else if (draft.entries.some(function (entry) { return entry.pallet === pallet; })) error = '该托盘已在清单';
+  else if (!pallet.pkgs.length) error = operation.emptyTrayHint;
+  else if (!(packages = availablePalletPackages(pallet))) error = operation.invalidHint;
   if (error) {
     toast(error, 'err');
     buzz(100);
@@ -2776,7 +2809,9 @@ function scanPalletMove(id) {
     return;
   }
   var entry = { pallet: pallet, packages: packages };
-  if (returning) {
+  if (isPalletForecast()) {
+    entry.forecastDrafts = packages.filter(function (r) { return !FC.includes(r); });
+  } else if (isPalletReturn()) {
     entry.shipments = packages.map(function (p) { return { moveNo: p.moveNo, toWh: p.toWh }; });
   }
   draft.entries.push(entry);
@@ -2794,10 +2829,11 @@ function removePalletMove(index) {
   $('plMoveScan').focus();
 }
 function queuedPalletPackages() {
-  var entries = S.palletMove.entries;
+  var draft = S.palletMove;
+  var entries = draft.entries;
   var returning = isPalletReturn();
   var stale = entries.find(function (entry) {
-    var current = availablePalletPackages(entry.pallet);
+    var current = availablePalletPackages(entry.pallet, entry.forecastDrafts);
     return !current || current.length !== entry.packages.length
       || entry.packages.some(function (pkg, i) {
         if (!current.includes(pkg)) return true;
@@ -2808,7 +2844,7 @@ function queuedPalletPackages() {
   });
   if (stale) {
     closePalletMoveSheet();
-    toast('托盘 ' + stale.pallet.id + ' 的包裹或' + (returning ? '在途' : '在库') + '状态已变化，请移除后重新扫描', 'err');
+    toast('托盘 ' + stale.pallet.id + ' 的包裹或' + PALLET_OPERATIONS[draft.origin].staleState + '状态已变化，请移除后重新扫描', 'err');
     return null;
   }
   return entries.flatMap(function (entry) { return entry.packages; });
@@ -2873,7 +2909,7 @@ function renderOut() {
         + '</div>';
       b.innerHTML = locBlock + tabBar + rangeChips
         + '<div class="card">'
-        + '<div class="card-hd"><span class="lead-ic">' + IC.list + '</span><span class="ttl">' + (S.signRange === 'all' ? '全部已签收' : '今日已签收') + '</span><span class="sub">' + recList.length + ' 件</span></div>'
+        + listCardHeading(IC.list, S.signRange === 'all' ? '全部已签收' : '今日已签收', recList.length)
         + '<div class="plist">' + signLogRows(recList) + '</div>'
         + '</div>';
     } else {
@@ -2890,13 +2926,14 @@ function renderOut() {
           + '</div>';
       }).join('');
 
+      var signBatch = toSign.length
+        ? '<button type="button" class="btn btn-primary btn-sm batch" onclick="batchSignFromList()">批量签收（' + pickedCnt + '）</button>' : '';
       b.innerHTML = locBlock + tabBar
         + '<div class="card">'
-        + '<div class="card-hd"><span class="lead-ic">' + IC.truck + '</span><span class="ttl">待签收（转入本仓）</span><span class="sub">' + toSign.length + ' 件</span></div>'
+        + listCardHeading(IC.truck, '待签收', toSign.length, signBatch)
         + (toSign.length
           ? ('<div class="pickbar">'
             + '<label class="all"><input type="checkbox" class="chk" ' + (allOn ? 'checked' : '') + ' onchange="togglePickAll()">全选</label>'
-            + '<button class="btn btn-primary btn-sm batch" onclick="batchSignFromList()">批量签收（' + pickedCnt + '）</button>'
             + '</div>')
           : '')
         + '<div class="plist">' + (waitRows || '<div style="font-size:11.5px;color:var(--ink-3);padding:6px 0 8px;">没有待签收包裹</div>') + '</div>'
@@ -2973,8 +3010,7 @@ function renderOut() {
 
   b.innerHTML = segTabs('outTabs', S.outTab, '今日转运', '全部转运', 'outTabSwitch')
     + '<div class="card">'
-    + '<div class="card-hd"><span class="lead-ic">' + IC.truck + '</span><span class="ttl">' + (S.outTab === 'all' ? '全部转运' : '今日转运') + '</span><span class="sub">' + list.length + ' 件</span></div>'
-    + palletMoveButton('out')
+    + listCardHeading(IC.truck, S.outTab === 'all' ? '全部转运' : '今日转运', list.length, palletMoveButton('out'))
     + '<div class="plist">' + (rows || '<div style="font-size:11.5px;color:var(--ink-3);padding:6px 0 8px;">' + (S.outTab === 'all' ? '本仓暂无在途包裹' : '今日还没有转运记录') + '</div>') + '</div>'
     + '</div>';
 }
@@ -3174,7 +3210,7 @@ function nextMoveNo() {
   return no;
 }
 function openWhSheet() {
-  if (isPalletReturn()) return;
+  if (isPalletReturn() || isPalletForecast()) return;
   var u = S.user;
   var palletMove = S.page === 'pallet-move' ? S.palletMove : null;
   var packages = palletMove ? queuedPalletPackages() : S.outPkgs;
@@ -3234,7 +3270,7 @@ function closeWhSheet() {
 }
 function confirmMoveBatch() {
   var u = S.user;
-  if (!u || isPalletReturn() || !$('whSheetPanel').classList.contains('show')) return;
+  if (!u || isPalletReturn() || isPalletForecast() || !$('whSheetPanel').classList.contains('show')) return;
   var palletMove = S.page === 'pallet-move' ? S.palletMove : null;
   var packages = palletMove ? queuedPalletPackages() : S.outPkgs;
   if (!packages || !packages.length) return;
