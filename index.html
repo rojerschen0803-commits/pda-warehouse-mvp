@@ -2369,6 +2369,7 @@ function renderPack() {
       return '<div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-top:' + (k ? '1px solid var(--line-2)' : 'none') + ';">'
         + '<span style="width:18px;font-size:10.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;">' + (k + 1) + '</span>'
         + '<span style="flex:1;min-width:0;overflow-wrap:anywhere;font-size:12.5px;font-weight:600;letter-spacing:.2px;">' + escapeRecordText(x) + '</span>'
+        + (editable ? '<button type="button" class="btn btn-ghost btn-sm" onclick="removePackPkg(' + k + ')" aria-label="移除包裹 ' + escapeRecordText(x) + '">移除</button>' : '')
         + statusTag(box.st === '已入库' ? '已入库' : '待入库') + '</div>';
     }).join('');
     b.innerHTML = backBar('返回列表', 'backPackList')
@@ -2503,6 +2504,14 @@ function addPkgToBox(box, no) {
   renderPack();
   scan.focus();
 }
+function removePackPkg(index) {
+  var box = S.pkBox;
+  if (!box || !editablePackBox()) return;
+  if (!box.pkgs || index < 0 || index >= box.pkgs.length) return;
+  box.pkgs.splice(index, 1);
+  renderPack();
+  toast('已移除箱内包裹', 'ok');
+}
 function confirmPack() {
   var box = S.pkBox, u = S.user;
   if (!box) return;
@@ -2586,8 +2595,15 @@ function renderPallet() {
       + '<div class="card"><div class="card-hd"><span class="lead-ic">' + IC.pallet + '</span>'
       + '<span class="ttl">托内包裹</span><span class="sub">共 ' + count + ' 件</span></div>'
       + (members || '<div class="pallet-empty">托内暂无包裹，请在顶部扫描或输入包裹单号</div>') + '</div>'
+      + '<div class="card"><div class="card-hd"><span class="ttl">备注与装托图片</span><span class="sub">选填</span></div>'
+      + '<input id="plRemark" placeholder="备注，如 易碎品 / 客户加急" value="' + escapeRecordText(S.palletRemark || '') + '" oninput="S.palletRemark=this.value" style="width:100%;box-sizing:border-box;height:38px;padding:0 11px;border:1px solid #e3e7ee;border-radius:9px;font-size:12.5px;background:#fff;margin-bottom:9px;">'
+      + '<div id="plPhotoGrid" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px;"></div>'
+      + '<input type="file" id="plPhotoInput" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="selectPalletPhotos(this)">'
+      + '<button type="button" class="btn btn-ghost btn-sm" onclick="$(&#39;plPhotoInput&#39;).click()">+ 添加图片</button>'
+      + '</div>'
       + '<button type="button" class="btn btn-primary btn-lg btn-block" onclick="finishPallet()"'
       + (count ? '' : ' disabled') + '>完成装托</button>';
+    renderPalletPhotos();
     return;
   }
 
@@ -2600,7 +2616,8 @@ function renderPallet() {
     return '<div class="pl-item"><span class="idx">' + (index + 1) + '</span>'
       + '<div class="pallet-record-main"><div class="no">'
       + '<button type="button" class="pallet-record-link" onclick="openPalletById(' + escapeRecordText(JSON.stringify(pallet.id)) + ')">'
-      + escapeRecordText(pallet.id) + '</button></div><div class="meta">' + pallet.pkgs.length + ' 件</div></div>'
+      + escapeRecordText(pallet.id) + '</button></div><div class="meta">' + pallet.pkgs.length + ' 件'
+      + (pallet.remark ? ('　' + escapeRecordText(pallet.remark)) : '') + '</div></div>'
       + '<div class="rt"><div class="t">' + pallet.tm.slice(all ? 5 : 11, 16) + '</div>'
       + statusTag(pallet.pkgs.length ? '已装托' : '空托') + '</div></div>';
   }).join('');
@@ -2634,6 +2651,8 @@ function openPalletById(id) {
     pallet.wh = wh;
   }
   S.activePallet = pallet || { id: id, wh: S.user.wh, pkgs: [], tm: '' };
+  S.palletRemark = S.activePallet.remark || '';
+  S.palletPhotos = (S.activePallet.photos || []).slice();
   var scan = $('plScan');
   scan.value = '';
   renderPallet();
@@ -2686,8 +2705,37 @@ function removePalletPackage(index) {
 function finishPallet() {
   var current = S.activePallet;
   if (!current || !current.pkgs.length) return;
+  var rm = $('plRemark');
+  current.remark = rm ? rm.value.trim() : (S.palletRemark || '');
+  current.photos = (S.palletPhotos || []).slice();
   backPalletList();
   toast('装托完成 · ' + current.id + ' · ' + current.pkgs.length + ' 件', 'ok');
+}
+function renderPalletPhotos() {
+  var grid = $('plPhotoGrid');
+  if (!grid) return;
+  var photos = S.palletPhotos || [];
+  grid.innerHTML = photos.map(function (ph, i) {
+    return '<div style="position:relative;width:62px;height:62px;border-radius:9px;overflow:hidden;border:1px solid #e3e7ee;background:#f3f5f7;">'
+      + '<img src="' + ph.url + '" alt="" style="width:100%;height:100%;object-fit:cover;">'
+      + '<button type="button" onclick="removePalletPhoto(' + i + ')" aria-label="移除图片" style="position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:none;background:rgba(17,24,39,.62);color:#fff;font-size:12px;line-height:1;padding:0;">×</button></div>';
+  }).join('');
+}
+function selectPalletPhotos(input) {
+  var files = Array.prototype.slice.call((input && input.files) || []);
+  if (!files.length) return;
+  S.palletPhotos = S.palletPhotos || [];
+  files.forEach(function (f) {
+    var r = new FileReader();
+    r.onload = function () { S.palletPhotos.push({ name: f.name, url: r.result }); renderPalletPhotos(); };
+    r.readAsDataURL(f);
+  });
+  input.value = '';
+}
+function removePalletPhoto(i) {
+  if (!S.palletPhotos || i < 0 || i >= S.palletPhotos.length) return;
+  S.palletPhotos.splice(i, 1);
+  renderPalletPhotos();
 }
 
 /* ==================== 整托预报、转移与退回 ==================== */
