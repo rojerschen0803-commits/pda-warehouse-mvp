@@ -576,11 +576,11 @@
             </span>
             <span class="tt">出库转运</span>
           </button>
-          <button type="button" class="entry" onclick="go('search')">
+          <button type="button" class="entry" onclick="go('pallet')">
             <span class="ic" aria-hidden="true">
-              <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-search"/></svg>
+              <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-pallet"/></svg>
             </span>
-            <span class="tt">扫码查件</span>
+            <span class="tt">装托入库</span>
           </button>
           <button type="button" class="entry" onclick="go('pack')">
             <span class="ic" aria-hidden="true">
@@ -1047,12 +1047,15 @@ var BOXES = [
   { no: 'XA20261118006', wh: '银羽仓', st: '未入库', pkgs: ['SF26110461030081', 'SF26110461030082'], loc: '', inTime: '', operator: '', tm: _D0 + ' 11:05:00' }
 ];
 
+var _PLT_QY0 = 'QY' + _D0.slice(5, 10).replace('-', '');
+var _PLT_QY1 = 'QY' + _D1.slice(5, 10).replace('-', '');
+var _PLT_XA1 = 'XA' + _D1.slice(5, 10).replace('-', '');
 var PALLETS = [
-  { id: 'TP-250001', wh: '青源仓', pkgs: ['332855122'], tm: _D0 + ' 15:16:00' },
-  { id: 'TP-250002', wh: '青源仓', pkgs: ['332856501'], tm: _D1 + ' 14:20:00' },
-  { id: 'TP-250003', wh: '青源仓', pkgs: ['332848227'], tm: _D1 + ' 10:24:00' },
-  { id: 'TP-250004', wh: '青源仓', pkgs: ['332946201'], tm: _D0 + ' 09:20:00' },
-  { id: 'TP-250005', wh: '西安仓', pkgs: ['332955101'], tm: _D1 + ' 12:23:00' }
+  { id: _PLT_QY0 + '-1', wh: '青源仓', pkgs: ['332855122'], tm: _D0 + ' 15:16:00' },
+  { id: _PLT_QY1 + '-1', wh: '青源仓', pkgs: ['332856501'], tm: _D1 + ' 14:20:00' },
+  { id: _PLT_QY1 + '-2', wh: '青源仓', pkgs: ['332848227'], tm: _D1 + ' 10:24:00' },
+  { id: _PLT_QY0 + '-2', wh: '青源仓', pkgs: ['332946201'], tm: _D0 + ' 09:20:00' },
+  { id: _PLT_XA1, wh: '西安仓', pkgs: ['332955101'], tm: _D1 + ' 12:23:00' }
 ];
 
 var FC = (function () {
@@ -1202,6 +1205,7 @@ function showScreen(name) {
 }
 function go(name) {
   if (!S.user && name !== 'login') { toast('请先登录', 'err'); return; }
+  if (name === 'pallet') S.palletOrigin = S.page === 'home' ? 'home' : 'tools';
   if (S.page === 'pallet-move') closePalletMoveSheet();
   S.palletMove = null;
   S.warehouseRecord = null;
@@ -1958,7 +1962,7 @@ function goBack() {
   }
   if (S.page === 'pallet') {
     if (S.activePallet) backPalletList();
-    else go('tools');
+    else go(S.palletOrigin);
     return;
   }
   var back = S.prevPage || 'in';
