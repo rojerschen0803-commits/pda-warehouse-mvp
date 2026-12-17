@@ -2409,7 +2409,7 @@ function renderSign() {
     }).join('');
 
     var signBatch = toSign.length
-      ? '<button type="button" id="signBatchSubmit" class="btn btn-primary btn-sm batch" onclick="batchSignFromList()">批量签收（' + pickedCnt + '）</button>' : '';
+      ? '<button type="button" class="btn btn-primary btn-sm batch" onclick="batchSignFromList()">批量签收</button>' : '';
     var actions = '<div class="sign-list-actions">' + palletMoveButton('sign') + signBatch + '</div>';
     b.innerHTML = locBlock + tabBar
       + '<div class="card">'
@@ -2664,8 +2664,6 @@ function togglePick(no) {
 function updatePickBar() {
   var list = pendingList(S.user, 'sign');
   var cnt = list.filter(function (x) { return S.pickedIn[x.no]; }).length;
-  var btn = $('signBatchSubmit');
-  if (btn) btn.textContent = '批量签收（' + cnt + '）';
   var all = document.querySelector('#signBody .pickbar .all .chk');
   if (all) all.checked = (list.length > 0 && cnt === Math.min(list.length, 30));
 }
