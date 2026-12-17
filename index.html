@@ -148,6 +148,16 @@
     transition:background-color .15s,border-color .15s,color .15s;}
   .segmented button.on{background:#fff;color:var(--brand);border-color:var(--control-border);}
   .segmented button:active{background:var(--brand-tint-2);}
+  .search-modes{margin-bottom:9px;}
+  .search-result-header{display:flex;align-items:center;gap:9px;margin-bottom:11px;}
+  .search-result-identity{flex:1;min-width:0;}
+  .search-result-identity .pkg-no{display:block;overflow-wrap:anywhere;}
+  .search-result-kind{display:block;font-size:10.5px;color:var(--ink-3);margin-bottom:2px;}
+  .search-members{margin-top:13px;}
+  .search-members .card-hd{margin-bottom:5px;}
+  .search-member-number{font-size:13px;font-weight:650;overflow-wrap:anywhere;}
+  .search-member-meta{display:block;font-size:11px;color:var(--ink-2);margin-top:3px;overflow-wrap:anywhere;}
+  .search-member-static{cursor:default;}
 
   /* ===== 目的仓 ===== */
 
@@ -676,10 +686,15 @@
 
     <!-- 查件 -->
     <div class="screen" id="scr-search">
+      <div class="segmented search-modes" id="srModes" role="group" aria-label="查件类型">
+        <button type="button" class="on" data-mode="package" aria-pressed="true" onclick="switchSearchMode('package')">包裹入库</button>
+        <button type="button" data-mode="pallet" aria-pressed="false" onclick="switchSearchMode('pallet')">装托</button>
+        <button type="button" data-mode="box" aria-pressed="false" onclick="switchSearchMode('box')">装箱</button>
+      </div>
       <div class="scanbar">
         <svg class="ui-icon ico" aria-hidden="true" focusable="false"><use href="#pda-icon-search"/></svg>
-        <input class="input code" id="srScan" placeholder="扫描或输入包裹单号" onkeydown="if(event.key==='Enter')doSearch()" autocomplete="off">
-        <button class="btn btn-primary btn-sm" onclick="doSearch()">查询</button>
+        <input class="input code" id="srScan" placeholder="扫描或输入包裹单号" aria-label="扫描或输入包裹单号" onkeydown="if(event.key==='Enter' && !event.isComposing)doSearch()" autocomplete="off">
+        <button type="button" class="btn btn-primary btn-sm" onclick="doSearch()">查询</button>
       </div>
       <div id="srBody"></div>
     </div>
@@ -1001,8 +1016,8 @@ var SEED_SIGNED = [
   { no: '332855122', wh: '青源仓', loc: 'B-01-02', tm: _D1 + ' 16:20:00', mv: 'MY20261118006', type: '散包', palletId: palletIdForPackage('332855122') }
 ];
 
-var S = { user: null, page: 'login', inPkg: null, outPkgs: [], srPkg: null, pkBox: null, signedLog: SEED_SIGNED.slice(), inLog: [], lastIn: null, dtPkg: null, warehouseRecord: null, prevPage: 'in', pickedIn: {}, signLoc: '',
-  inView: 'list', packView: 'list', outView: 'list', inTab: 'today', packTab: 'today', palletTab: 'today', activePallet: null, palletMove: null, outTab: 'today', outBackNo: '', outTransit: null, signTab: 'wait', signRange: 'today', srPkg: null, stats: { in: 0, out: 0, sign: 0 } };
+var S = { user: null, page: 'login', inPkg: null, outPkgs: [], srMode: 'package', srResult: null, pkBox: null, signedLog: SEED_SIGNED.slice(), inLog: [], lastIn: null, dtPkg: null, warehouseRecord: null, prevPage: 'in', pickedIn: {}, signLoc: '',
+  inView: 'list', packView: 'list', outView: 'list', inTab: 'today', packTab: 'today', palletTab: 'today', activePallet: null, palletMove: null, outTab: 'today', outBackNo: '', outTransit: null, signTab: 'wait', signRange: 'today', stats: { in: 0, out: 0, sign: 0 } };
 function $(id) { return document.getElementById(id); }
 function nowStr() {
   var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
@@ -1134,7 +1149,7 @@ function go(name) {
   if (name === 'pack') { backPackList(); }
   if (name === 'pallet') { backPalletList(); }
   if (name === 'out') { S.outPkgs = []; S.outBackNo = ''; S.outTransit = null; S.outView = 'list'; $('outScan').value = ''; renderOut(); }
-  if (name === 'search') { S.srPkg = null; renderSearch(); }
+  if (name === 'search') resetSearch('package');
 }
 
 /* ==================== 图标 ==================== */
@@ -2890,29 +2905,70 @@ function clearScan(which) {
   if (which === 'in') { $('inScan').value = ''; backInList(); }
   if (which === 'out') { S.outPkgs = []; closeWhSheet(); $('outScan').value = ''; renderOut(); var b = $('outScan'); if (b) b.focus(); }
   if (which === 'pack') backPackList();
-  if (which === 'search') { S.srPkg = null; $('srScan').value = ''; renderSearch(); var c = $('srScan'); if (c) c.focus(); }
+  if (which === 'search') { resetSearch(S.srMode); $('srScan').focus(); }
 }
 
 /* ==================== 查件 ==================== */
+var SEARCH_MODES = {
+  package: { prompt: '扫描或输入包裹单号', idle: '扫描包裹条码查看当前位置与完整轨迹', icon: IC.search },
+  pallet: { prompt: '托盘号或包裹单号', idle: '扫描托盘号或包裹单号，查看托内清单', icon: IC.pallet },
+  box: { prompt: '箱号或包裹单号', idle: '扫描箱号或包裹单号，查看箱内清单', icon: IC.box }
+};
+
+function resetSearch(mode) {
+  S.srMode = mode;
+  S.srResult = null;
+  $('srScan').value = '';
+  renderSearch();
+}
+
+function switchSearchMode(mode) {
+  if (S.srMode !== mode) { hideToast(); resetSearch(mode); }
+  $('srScan').focus();
+}
+
+function searchPackageLocation(p) {
+  if (p.st === '移仓中') return (p.fromWh || '—') + ' → ' + (p.toWh || '—');
+  return [p.wh, p.st === '已入库' ? p.loc : ''].filter(Boolean).join(' · ') || '—';
+}
+
 function renderSearch() {
+  var mode = SEARCH_MODES[S.srMode];
+  var input = $('srScan');
+  input.placeholder = mode.prompt;
+  input.setAttribute('aria-label', mode.prompt);
+  $('srModes').querySelectorAll('button').forEach(function (button) {
+    var selected = button.dataset.mode === S.srMode;
+    button.classList.toggle('on', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
   var b = $('srBody');
-  if (!S.srPkg) {
-    b.innerHTML = emptyHtml(IC.search, '等待扫描查询', '扫描包裹条码查看当前位置与完整轨迹');
+  if (!S.srResult) {
+    b.innerHTML = emptyHtml(mode.icon, '等待扫描查询', mode.idle);
     return;
   }
-  var p = S.srPkg, u = S.user;
-  var loc = p.st === '已入库' ? (p.wh + ' · ' + p.loc) : (p.st === '移仓中' ? (p.fromWh + ' → ' + p.toWh) : (p.wh || '—'));
+  if (S.srMode === 'package') {
+    b.innerHTML = renderPackageSearch(S.srResult);
+    return;
+  }
+  b.innerHTML = S.srResult.map(function (container) { return renderContainerSearch(container, S.srMode === 'pallet'); }).join('')
+    + '<div class="actionbar"><button type="button" class="btn btn-ghost btn-block" onclick="clearScan(\'search\')">继续扫码</button></div>';
+}
+
+function renderPackageSearch(p) {
+  var u = S.user;
+  var loc = searchPackageLocation(p);
   var inThisWh = (p.st === '已入库' && p.wh === u.wh);
   var canIn = p.st === '待入库';
-  b.innerHTML = '<div class="card">'
+  return '<div class="card">'
     + '<div class="pkg-top"><span class="pkg-no lnk" onclick="openPkgDetail(' + escapeRecordText(JSON.stringify(p.no)) + ')">' + escapeRecordText(p.no) + '</span>' + statusTag(p.st) + '</div>'
     + '<div class="info-grid">'
     + '<div class="info-cell" style="grid-column:span 2;"><div class="k">当前位置</div><div class="v">' + escapeRecordText(loc) + (inThisWh || canIn ? '' : ('<span style="font-size:10.5px;font-weight:600;color:#B4690E;margin-left:6px;">不在本仓</span>')) + '</div></div>'
-    + '<div class="info-cell"><div class="k">类型 / 数量</div><div class="v">' + p.type + ' · ' + (p.type === '整票' ? (p.boxes + ' 箱') : (p.pkgs + ' 件')) + '</div></div>'
-    + '<div class="info-cell"><div class="k">客户ID</div><div class="v">' + p.cid + '</div></div>'
-    + '<div class="info-cell"><div class="k">物品</div><div class="v">' + p.goods + '</div></div>'
-    + '<div class="info-cell"><div class="k">移仓单</div><div class="v">' + (p.moveNo || '—') + '</div></div>'
-    + '</div></div>'
+    + warehouseRecordCell('类型 / 数量', p.type + ' · ' + (p.type === '整票' ? (p.boxes + ' 箱') : (p.pkgs + ' 件')))
+    + warehouseRecordCell('客户ID', p.cid)
+    + warehouseRecordCell('物品', p.goods)
+    + warehouseRecordCell('移仓单', p.moveNo)
+    + '</div>' + renderPackagePlacement(p.no, p) + '</div>'
     + '<div class="card"><div class="card-hd"><span class="lead-ic">' + IC.tl + '</span><span class="ttl">物流轨迹</span><span class="sub">' + (p.trace || []).length + ' 条</span></div>'
     + '<div class="tl">'
     + (p.trace || []).map(function (t) {
@@ -2926,20 +2982,78 @@ function renderSearch() {
       : '')
     + '</div>';
 }
+
+function renderContainerSearch(container, isPallet) {
+  var numbers = container.pkgs || [];
+  var members = numbers.map(findPkg);
+  var first = members[0];
+  var inTransit = isPallet && first && first.st === '移仓中' && members.every(function (p) {
+    return p && p.st === '移仓中' && p.fromWh === first.fromWh && p.toWh === first.toWh;
+  });
+  var wh = inTransit ? searchPackageLocation(first) : (isPallet ? palletWarehouse(container) : container.wh);
+  var status = isPallet ? (numbers.length ? (inTransit ? '移仓中' : '已装托') : '空托') : container.st;
+  var fields = warehouseRecordCell('仓库', wh);
+  if (isPallet) fields += warehouseRecordCell('装托时间', container.tm);
+  else {
+    fields += warehouseRecordCell('入库货位', container.loc);
+    fields += warehouseRecordCell(container.inTime ? '入库时间' : '装箱时间', container.inTime || container.tm, true);
+  }
+  var rows = numbers.map(function (no, index) {
+    var p = members[index];
+    var main = '<span class="record-row-main"><span class="search-member-number code">' + escapeRecordText(no) + '</span>'
+      + '<span class="search-member-meta">' + (p ? escapeRecordText(searchPackageLocation(p)) : '暂无包裹明细') + '</span></span>';
+    if (!p) return '<div class="record-row search-member-static">' + main + '</div>';
+    return '<button type="button" class="record-row" onclick="openPkgDetail(' + escapeRecordText(JSON.stringify(p.no)) + ')">'
+      + main + statusTag(p.st) + '<span class="record-chevron" aria-hidden="true">›</span></button>';
+  }).join('');
+  return '<div class="card search-container"><div class="search-result-header">'
+    + '<span class="lead-ic">' + (isPallet ? IC.pallet : IC.box) + '</span><div class="search-result-identity">'
+    + '<span class="search-result-kind">' + (isPallet ? '托盘号' : '箱号') + '</span><span class="pkg-no">'
+    + escapeRecordText(isPallet ? container.id : container.no) + '</span></div>' + statusTag(status) + '</div>'
+    + '<div class="info-grid">' + fields + '</div><div class="search-members">'
+    + '<div class="card-hd"><span class="ttl">' + (isPallet ? '托内包裹' : '箱内包裹') + '</span><span class="sub">共 ' + numbers.length + ' 件</span></div>'
+    + (rows || '<div class="record-muted">' + (isPallet ? '托内暂无包裹' : '箱内暂无包裹') + '</div>') + '</div></div>';
+}
+
 function searchIn() {
-  startInbound(S.srPkg);
+  if (S.srMode === 'package') startInbound(S.srResult);
 }
 function doSearch() {
-  var no = ($('srScan').value || '').trim();
-  if (!no) { toast('请扫描或输入包裹单号', 'err'); return; }
+  var input = $('srScan');
+  var no = (input.value || '').trim();
+  if (!no) { toast('扫描或输入' + SEARCH_MODES[S.srMode].prompt.replace('扫描或输入', ''), 'err'); return; }
   var p = findPkg(no);
-  if (!p) {
-    p = createPkg({ no: no, st: '待入库', wh: S.user.wh,
-      traceTitle: '扫码查询（自动建档）', traceDesc: 'PDA 首次查询该单号，已建档' });
-    toast('新单号已建档', 'ok');
+  var pallet = findPallet(no);
+  var box = findBox(no) || findBox(no.toUpperCase());
+  if (S.srMode === 'package') {
+    if (!p && (pallet || box)) {
+      S.srResult = null;
+      renderSearch();
+      toast(pallet ? '这是托盘号，请切换到「装托」' : '这是箱号，请切换到「装箱」', 'err');
+      input.select();
+      return;
+    }
+    if (!p) {
+      p = createPkg({ no: no, st: '待入库', wh: S.user.wh,
+        traceTitle: '扫码查询（自动建档）', traceDesc: 'PDA 首次查询该单号，已建档' });
+      toast('新单号已建档', 'ok');
+    }
+    S.srResult = p;
+  } else {
+    var isPallet = S.srMode === 'pallet';
+    var exact = isPallet ? pallet : box;
+    var matches = exact ? [exact] : (isPallet ? PALLETS : BOXES).filter(function (container) {
+      return (container.pkgs || []).some(function (member) { return member === no || (p && findPkg(member) === p); });
+    });
+    S.srResult = matches.length ? matches : null;
+    if (!matches.length) {
+      renderSearch();
+      toast(isPallet ? '未找到相关装托记录' : '未找到相关装箱记录', 'err');
+      input.select();
+      return;
+    }
   }
-  S.srPkg = p;
-  $('srScan').value = '';
+  input.value = '';
   buzz(25);
   renderSearch();
 }
