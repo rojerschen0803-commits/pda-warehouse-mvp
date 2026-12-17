@@ -76,6 +76,14 @@
   .count-pill{display:inline-flex;align-items:center;flex:none;min-height:22px;padding:2px 8px;border-radius:999px;
     background:#E8F2F9;color:#255575;font-size:11px;font-weight:600;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums;}
   .list-card-hd .batch{flex:none;margin-left:auto;white-space:nowrap;}
+  .list-card-hd:has(.sign-list-actions){flex-wrap:wrap;}
+  .sign-list-actions{display:flex;gap:5px;margin-left:auto;}
+  .sign-list-actions .batch{margin-left:0;padding-inline:8px;}
+  @media (max-width:360px){
+    .list-card-hd:has(.sign-list-actions){gap:5px;}
+    .list-card-hd:has(.sign-list-actions) > .lead-ic{display:none;}
+    .sign-list-actions .batch{font-size:12px;padding-inline:6px;}
+  }
   .lead-ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--brand-tint);color:var(--brand);}
   .lead-ic svg{width:15px;height:15px;}
 
@@ -94,6 +102,7 @@
   .btn-lg{height:48px;font-size:15px;}
   .btn-sm{height:36px;font-size:12.5px;border-radius:8px;padding:0 12px;}
   .btn:disabled{background:#E8EFF4;border-color:#E8EFF4;color:#5D7285;cursor:default;}
+  #outBackCustom:disabled{opacity:.56;cursor:default;}
   :is(.btn,.entry,.segmented button,.tb-back,.tb-ico,.picked .rm):focus-visible{
     outline:2px solid var(--brand-2);outline-offset:2px;}
 
@@ -810,7 +819,7 @@
   <div style="font-size:10.5px;color:var(--ink-3);margin-bottom:5px;">货位处理</div>
   <div class="segmented" id="outBackLocSeg" style="margin-bottom:0;">
     <button type="button" class="on" onclick="outBackLocSel('原货位')">退回原货位</button>
-    <button type="button" onclick="outBackLocSel('自定义')">自定义货位</button>
+    <button type="button" id="outBackCustom" onclick="outBackLocSel('自定义')">自定义货位</button>
   </div>
   <div style="font-size:10.5px;color:var(--ink-3);margin:10px 0 5px;">货位号</div>
   <input class="input code" id="outBackLoc" placeholder="选择「自定义货位」后填写，如 A-02-03" style="height:38px;font-size:13px;padding:0 10px;" disabled>
@@ -1744,8 +1753,8 @@ function renderConfig() {
 
 /* ==================== 货位自动落位（后台规则） ==================== */
 function autoLoc(wh) {
-  var u = S.user;
-  if (u && u.locMode === 'fixed' && u.loc) return u.loc;     // 仓库配置了固定货位
+  var settings = S.user?.wh === wh ? S.user : USERS.find(function (u) { return u.wh === wh; });
+  if (settings?.locMode === 'fixed' && settings.loc) return settings.loc;
   var n = PKGS.filter(function (p) { return p.st === '已入库' && p.wh === wh; }).length;
   var zone = String.fromCharCode(65 + Math.floor(n / 24) % 6);
   var row = ('0' + (1 + Math.floor((n % 24) / 6))).slice(-2);
@@ -2206,8 +2215,14 @@ var PALLET_OPERATIONS = {
     emptyTrayHint: '空托盘无法退回', staleState: '在途', opener: 'openOutBackBatch()', close: closeOutBack, buttonStyle: 'btn-danger'
   }
 };
+PALLET_OPERATIONS.sign = {
+  ...PALLET_OPERATIONS.out,
+  quickLabel: '本仓待签收：', emptyHint: '请扫描或输入发往本仓的待签收托ID。',
+  invalidHint: '托内包裹须全部发往本仓、待签收且发货仓一致，才能整托退回', staleState: '待签收'
+};
 function isPalletReturn() {
-  return S.page === 'pallet-move' && S.palletMove && S.palletMove.origin === 'out';
+  var origin = S.palletMove?.origin;
+  return S.page === 'pallet-move' && (origin === 'out' || origin === 'sign');
 }
 function palletMoveButton(origin) {
   var operation = PALLET_OPERATIONS[origin];
@@ -2223,16 +2238,20 @@ function openPalletMove(origin) {
 function closePalletMoveSheet() {
   if (S.palletMove) PALLET_OPERATIONS[S.palletMove.origin].close();
 }
-function canReturnPackage(pkg) {
-  return pkg && pkg.st === '移仓中' && pkg.fromWh === S.user.wh;
+function canReturnPackage(pkg, origin) {
+  if (!pkg || !S.user || pkg.st !== '移仓中' || !pkg.fromWh) return false;
+  return (origin === 'sign' ? pkg.toWh : pkg.fromWh) === S.user.wh;
 }
 function availablePalletPackages(pallet) {
   var packages = palletPackages(pallet);
   if (!packages.length || new Set(packages).size !== packages.length) return null;
   var returning = isPalletReturn();
+  var origin = S.palletMove.origin;
   var available = packages.every(function (p) {
     if (!p || palletForPackage(p.no) !== pallet) return false;
-    return returning ? canReturnPackage(p) : p.st === '已入库' && p.wh === S.user.wh;
+    return returning
+      ? canReturnPackage(p, origin) && p.fromWh === packages[0].fromWh
+      : p.st === '已入库' && p.wh === S.user.wh;
   });
   return available ? packages : null;
 }
@@ -2288,7 +2307,7 @@ function scanPalletMove(id) {
   }
   var entry = { pallet: pallet, packages: packages };
   if (isPalletReturn()) {
-    entry.shipments = packages.map(function (p) { return { moveNo: p.moveNo, toWh: p.toWh }; });
+    entry.shipments = packages.map(function (p) { return { moveNo: p.moveNo, fromWh: p.fromWh, toWh: p.toWh }; });
   }
   draft.entries.push(entry);
   scan.value = '';
@@ -2315,7 +2334,7 @@ function queuedPalletPackages() {
         if (!current.includes(pkg)) return true;
         if (!returning) return false;
         var scanned = entry.shipments[i];
-        return pkg.moveNo !== scanned.moveNo || pkg.toWh !== scanned.toWh;
+        return pkg.moveNo !== scanned.moveNo || pkg.fromWh !== scanned.fromWh || pkg.toWh !== scanned.toWh;
       });
   });
   if (stale) {
@@ -2358,12 +2377,13 @@ function renderSign() {
     }).join('') || '<div style="font-size:11.5px;color:var(--ink-3);padding:6px 0 8px;">' + (S.signRange === 'all' ? '暂无签收记录' : '今日还没有签收记录') + '</div>';
   }
 
-  var tabBar = '<div class="segmented" id="signTabs" style="margin-bottom:10px;">'
-    + '<button class="' + (S.signTab !== 'done' ? 'on' : '') + '" onclick="signTabSwitch(\'wait\')">待签收 ' + toSign.length + '</button>'
-    + '<button class="' + (S.signTab === 'done' ? 'on' : '') + '" onclick="signTabSwitch(\'done\')">已签收 ' + logAll.length + '</button>'
+  var done = S.signTab === 'done';
+  var tabBar = '<div class="segmented" id="signTabs" role="group" aria-label="签收状态" style="margin-bottom:10px;">'
+    + '<button type="button" class="' + (done ? '' : 'on') + '" aria-pressed="' + !done + '" onclick="signTabSwitch(\'wait\')">待签收</button>'
+    + '<button type="button" class="' + (done ? 'on' : '') + '" aria-pressed="' + done + '" onclick="signTabSwitch(\'done\')">已签收</button>'
     + '</div>';
 
-  if (S.signTab === 'done') {
+  if (done) {
     var recList = (S.signRange === 'all') ? logAll : logToday;
     var rangeChips = '<div class="fchips">'
       + '<span class="range-chip ' + (S.signRange !== 'all' ? 'on' : '') + '" onclick="signRangeSwitch(\'today\')">今日已签收 ' + logToday.length + '</span>'
@@ -2389,10 +2409,11 @@ function renderSign() {
     }).join('');
 
     var signBatch = toSign.length
-      ? '<button type="button" class="btn btn-primary btn-sm batch" onclick="batchSignFromList()">批量签收（' + pickedCnt + '）</button>' : '';
+      ? '<button type="button" id="signBatchSubmit" class="btn btn-primary btn-sm batch" onclick="batchSignFromList()">批量签收（' + pickedCnt + '）</button>' : '';
+    var actions = '<div class="sign-list-actions">' + palletMoveButton('sign') + signBatch + '</div>';
     b.innerHTML = locBlock + tabBar
       + '<div class="card">'
-      + listCardHeading(IC.truck, '待签收', toSign.length, signBatch)
+      + listCardHeading(IC.truck, '待签收', toSign.length, actions)
       + (toSign.length
         ? ('<div class="pickbar">'
           + '<label class="all"><input type="checkbox" class="chk" ' + (allOn ? 'checked' : '') + ' onchange="togglePickAll()">全选</label>'
@@ -2514,12 +2535,14 @@ function openOutBackBatch() {
   showOutBackSheet(packages, S.palletMove.entries.length);
 }
 function showOutBackSheet(packages, palletCount) {
+  var warehouses = new Set(packages.map(function (p) { return p.fromWh; }));
   $('outBackTitle').textContent = palletCount ? '批量退回' : '转运退回';
   $('outBackSub').textContent = (palletCount ? (palletCount + ' 托 · ') : '共 ') + packages.length + ' 件';
-  $('outBackWh').textContent = S.user.wh;
+  $('outBackWh').textContent = warehouses.size === 1 ? warehouses.values().next().value : '各托盘发货仓';
+  $('outBackCustom').disabled = warehouses.size > 1;
   $('outBackReason').value = '';
   var locations = new Set(packages.map(function (p) { return p.loc || ''; }));
-  S.outBackLoc = locations.size === 1 ? locations.values().next().value : '按各包裹原货位';
+  S.outBackLoc = locations.size === 1 && warehouses.size === 1 ? locations.values().next().value : '按各包裹原货位';
   outBackLocSel('原货位');
   clearTimeout(toastTimer);
   $('toast').className = 'toast';
@@ -2572,29 +2595,33 @@ function confirmOutBack() {
   }
   var reason = ($('outBackReason').value || '').trim();
   if (!reason) { toast('请填写退回理由', 'err'); var el = $('outBackReason'); if (el) el.focus(); return; }
+  var warehouses = new Set(packages.map(function (p) { return p.fromWh; }));
   var custom = (S.outBackLocMode === '自定义');
+  if (custom && warehouses.size > 1) { toast('退回多个发货仓时，请选择退回原货位', 'err'); return; }
   var customLoc = custom ? ($('outBackLoc').value || '').trim().toUpperCase() : '';
   if (custom && !customLoc) { toast('请填写自定义货位', 'err'); $('outBackLoc').focus(); return; }
   var time = nowStr();
   packages.forEach(function (p) {
     var mv = p.moveNo || '—';
-    var backLoc = custom ? customLoc : (p.loc || autoLoc(u.wh));
     var fromWh = p.fromWh, toWh = p.toWh;
+    var backLoc = custom ? customLoc : (p.loc || autoLoc(fromWh));
     var palletId = palletIdForPackage(p.no);
     p.warehouseRecords = warehouseRecordsFor(p);
     p.st = '已入库';
-    p.wh = u.wh;
+    p.wh = fromWh;
     p.loc = backLoc;
     p.tm = time;
     addWarehouseRecord(p, { type: 'return', reason: reason, time: time, operator: u.name, wh: u.wh, moveNo: mv, fromWh: fromWh, toWh: toWh, loc: backLoc, palletId: palletId });
     p.trace.unshift([time, u.wh, '转运退回', '移仓单 ' + mv + ' 退回'
-      + (returning ? ('，整托 ' + palletId) : '') + '，理由：' + reason + '，恢复在库 ' + backLoc + '，操作人 ' + u.name]);
+      + (returning ? ('，整托 ' + palletId) : '') + '，理由：' + reason + '，恢复在库 '
+      + (fromWh === u.wh ? '' : fromWh + ' ') + backLoc + '，操作人 ' + u.name]);
     p.moveNo = ''; p.moveType = ''; p.fromWh = ''; p.toWh = ''; p.eta = '';
+    delete S.pickedIn[p.no];
   });
   var count = packages.length + ' 件';
   if (returning) {
     count = S.palletMove.entries.length + ' 托 · ' + count;
-    S.palletMove.entries.forEach(function (entry) { entry.pallet.wh = u.wh; });
+    S.palletMove.entries.forEach(function (entry) { entry.pallet.wh = entry.shipments[0].fromWh; });
     S.palletMove.entries = [];
     $('plMoveScan').value = '';
     renderPalletMove();
@@ -2603,9 +2630,10 @@ function confirmOutBack() {
   if (S.outView === 'transit') S.outView = 'list';
   closeOutBack();
   buzz(45);
-  toast('已退回 ' + count + '到 ' + u.wh + '（' + reason + '）', 'ok');
+  var warehouseLabel = warehouses.size === 1 ? warehouses.values().next().value : '各托盘发货仓';
+  toast('已退回 ' + count + '到 ' + warehouseLabel + '（' + reason + '）', 'ok');
   if (S.page === 'detail') renderDetail();
-  renderOut(); renderIn(); renderHome();
+  renderOut(); renderIn(); renderSign(); renderHome();
 }
 function backOutList() { S.outView = 'list'; S.outPkgs = []; renderOut(); var el = $('outScan'); if (el) el.focus(); }
 
@@ -2636,7 +2664,7 @@ function togglePick(no) {
 function updatePickBar() {
   var list = pendingList(S.user, 'sign');
   var cnt = list.filter(function (x) { return S.pickedIn[x.no]; }).length;
-  var btn = document.querySelector('#signBody .batch');
+  var btn = $('signBatchSubmit');
   if (btn) btn.textContent = '批量签收（' + cnt + '）';
   var all = document.querySelector('#signBody .pickbar .all .chk');
   if (all) all.checked = (list.length > 0 && cnt === Math.min(list.length, 30));
