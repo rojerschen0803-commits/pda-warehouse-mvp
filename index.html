@@ -895,7 +895,7 @@ var WAREHOUSES = ['青源仓', '派力仓', '银羽仓', '利沣仓', '西安仓
 var WH_CODE = { '青源仓': 'QY', '派力仓': 'PL', '银羽仓': 'YY', '利沣仓': 'LF', '西安仓': 'XA' };
 var TONE = {
   '待入库': 'muted', '未入库': 'warn', '已入库': 'ok', '在库': 'ok',
-  '待移仓': 'info', '移仓中': 'warn', '转运中': 'info',
+  '待移仓': 'info', '移仓中': 'warn', '已移仓': 'ok', '转运中': 'info',
   '待签收': 'warn', '已签收': 'ok', '待发货': 'info', '发货中': 'info',
   '已完成': 'ok', '已装托': 'ok', '空托': 'muted', '异常件': 'danger', '未连接': 'muted', '已连接': 'ok', '正常': 'ok'
 };
@@ -1017,7 +1017,7 @@ var SEED_SIGNED = [
 ];
 
 var S = { user: null, page: 'login', inPkg: null, outPkgs: [], srMode: 'package', srResult: null, pkBox: null, signedLog: SEED_SIGNED.slice(), inLog: [], lastIn: null, dtPkg: null, warehouseRecord: null, prevPage: 'in', pickedIn: {}, signLoc: '',
-  inView: 'list', packView: 'list', outView: 'list', inTab: 'today', packTab: 'today', palletTab: 'today', activePallet: null, palletMove: null, outTab: 'today', outBackNo: '', outTransit: null, signTab: 'wait', signRange: 'today', stats: { in: 0, out: 0, sign: 0 } };
+  inView: 'list', packView: 'list', outView: 'list', inTab: 'today', packTab: 'today', palletTab: 'today', activePallet: null, palletMove: null, outTab: 'moving', outBackNo: '', outTransit: null, signTab: 'wait', signRange: 'today', stats: { in: 0, out: 0, sign: 0 } };
 function $(id) { return document.getElementById(id); }
 function nowStr() {
   var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
@@ -2458,35 +2458,37 @@ function renderOut() {
     return;
   }
 
-  /* ---- 发起模式：列表视图（今日移仓 / 全部移仓） ---- */
-  var allOut = pendingList(u, 'move');
-  var todayOut = allOut.filter(function (p) { return isToday(p.tm); });
-  var list = (S.outTab === 'all') ? allOut : todayOut;
+  /* ---- 移仓状态列表 ---- */
+  var done = S.outTab === 'done';
+  var list = done ? completedOutboundMoves(u.wh) : pendingList(u, 'move');
+  var title = done ? '已移仓' : '移仓中';
 
   var rows = list.slice(0, 30).map(function (pk, i) {
-    var destination = (pk.toWh || '').trim();
-    var box = findOutgoingBox(pk);
-    var boxTag = packageListFieldTag(box && box.no, '箱号', 'list-box-number');
-    var transferTag = packageListFieldTag(pk.moveNo, '移仓单', 'list-transfer-number');
+    var destination = ((done ? pk.wh : pk.toWh) || '').trim();
+    var boxNo = done ? pk.boxNo : findOutgoingBox(pk)?.no;
+    var boxTag = packageListFieldTag(boxNo, '箱号', 'list-box-number');
+    var transferTag = packageListFieldTag(done ? pk.mv : pk.moveNo, '移仓单', 'list-transfer-number');
     var numbers = boxTag && transferTag
       ? '<span class="outgoing-numbers">' + boxTag + transferTag + '</span>' : boxTag + transferTag;
     var metadata = packageListContext(pk.type)
       + packageListContext(destination && destination !== '—' ? '→ ' + destination : '')
-      + packageListFieldTag(palletIdForPackage(pk.no), '托盘ID', 'list-pallet')
+      + packageListFieldTag(done ? pk.palletId : palletIdForPackage(pk.no), '托盘ID', 'list-pallet')
       + numbers;
     return '<div class="pl-item pallet-list-row">'
       + '<span class="idx">' + (i + 1) + '</span>'
       + packageListHeading(pk.no, 'openPkgDetail')
       + (metadata ? '<div class="meta list-meta outgoing-list-meta" role="group" aria-label="包裹信息">' + metadata + '</div>' : '')
       + '<div class="rt"><div class="t">' + (pk.tm || '').slice(5, 16) + '</div>'
-      + statusTag('移仓中') + '</div>'
+      + statusTag(title) + '</div>'
       + '</div>';
   }).join('');
 
-  b.innerHTML = segTabs('outTabs', S.outTab, '今日移仓', '全部移仓', 'outTabSwitch')
+  b.innerHTML = '<div class="segmented" id="outTabs" role="group" aria-label="移仓状态">'
+    + '<button type="button" class="' + (done ? '' : 'on') + '" aria-pressed="' + !done + '" onclick="outTabSwitch(\'moving\')">移仓中</button>'
+    + '<button type="button" class="' + (done ? 'on' : '') + '" aria-pressed="' + done + '" onclick="outTabSwitch(\'done\')">已移仓</button></div>'
     + '<div class="card">'
-    + listCardHeading(IC.truck, S.outTab === 'all' ? '全部移仓' : '今日移仓', list.length, palletMoveButton('out'))
-    + '<div class="plist">' + (rows || '<div style="font-size:11.5px;color:var(--ink-3);padding:6px 0 8px;">' + (S.outTab === 'all' ? '本仓暂无在途包裹' : '今日还没有移仓记录') + '</div>') + '</div>'
+    + listCardHeading(IC.truck, title, list.length, done ? '' : palletMoveButton('out'))
+    + '<div class="plist">' + (rows || '<div style="font-size:11.5px;color:var(--ink-3);padding:6px 0 8px;">' + (done ? '暂无已移仓记录' : '本仓暂无在途包裹') + '</div>') + '</div>'
     + '</div>';
 }
 function backOutTransit() {
@@ -2615,6 +2617,16 @@ function pendingList(u, mode) {
   return PKGS.filter(function (p) { return p.st === '移仓中' && p.fromWh === u.wh; })
     .sort(function (a, c) { return (c.tm || '').localeCompare(a.tm || ''); });
 }
+function completedOutboundMoves(warehouse) {
+  return S.signedLog.flatMap(function (receipt) {
+    if (receipt.fromWh) return receipt.fromWh === warehouse ? [receipt] : [];
+    var p = findPkg(receipt.no);
+    var move = (p?.warehouseRecords || []).find(function (record) {
+      return record.type === 'move' && record.moveNo === receipt.mv && record.toWh === receipt.wh;
+    });
+    return move?.fromWh === warehouse ? [{ ...receipt, palletId: receipt.palletId || move.palletId, boxNo: receipt.boxNo || move.boxNo }] : [];
+  }).sort(function (a, b) { return (b.tm || '').localeCompare(a.tm || ''); });
+}
 function togglePick(no) {
   S.pickedIn = S.pickedIn || {};
   if (S.pickedIn[no]) delete S.pickedIn[no]; else S.pickedIn[no] = 1;
@@ -2675,11 +2687,14 @@ function signPackages(packages) {
   var time = nowStr();
   packages.forEach(function (p) {
     var mv = p.moveNo || '—';
+    var origin = p.fromWh;
+    var outgoingBox = findOutgoingBox(p);
+    var palletId = palletIdForPackage(p.no);
     p.warehouseRecords = warehouseRecordsFor(p);
     p.st = '已入库'; p.wh = u.wh; p.loc = loc; p.tm = time;
     p.trace.unshift([time, u.wh, '目的仓签收入库', '移仓单 ' + mv + ' 完成，货位 ' + loc + '，操作人 ' + u.name]);
     p.fromWh = ''; p.toWh = ''; p.moveNo = ''; p.moveType = ''; p.eta = '';
-    S.signedLog.unshift({ no: p.no, wh: u.wh, loc: loc, tm: time, mv: mv, type: p.type, palletId: palletIdForPackage(p.no) });
+    S.signedLog.unshift({ no: p.no, fromWh: origin, wh: u.wh, loc: loc, tm: time, mv: mv, type: p.type, palletId: palletId, boxNo: outgoingBox?.no });
     delete S.pickedIn[p.no];
   });
   S.stats.sign += packages.length;
@@ -2834,6 +2849,7 @@ function confirmMoveBatch() {
         + (reason ? ('，原因：' + reason) : '') + (remark ? ('；' + remark) : '') + '，操作人 ' + u.name]);
   });
   S.stats.out += n;
+  S.outTab = 'moving';
   var countText = n + ' 件';
   if (palletMove) {
     countText = palletMove.entries.length + ' 托 · ' + countText;
